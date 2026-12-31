@@ -1,0 +1,204 @@
+
+
+# Comprendre la régression logistique
+
+La régression logistique est utilisée lorsque la variable que l'on
+cherche à expliquer ou à prédire ne prend que deux valeurs. Dans
+l'application **LogisticReg**, la réponse $Y$ est codée 0 ou 1. Selon le
+contexte, ces deux valeurs pourraient représenter une absence ou une
+présence, un échec ou un succès, une réponse négative ou positive, ou
+encore l'appartenance à l'une de deux catégories.
+
+L'objectif n'est pas seulement de prévoir si une observation prendra la
+valeur 0 ou 1. La régression logistique permet d'abord d'étudier comment
+des variables explicatives sont associées à la probabilité que $Y=1$.
+Cette distinction est essentielle : le modèle produit des
+**probabilités**, et ce n'est que dans un second temps qu'un seuil peut
+être utilisé pour transformer ces probabilités en classifications.
+
+## Pourquoi ne pas utiliser simplement une régression linéaire?
+
+On pourrait être tenté d'utiliser une régression linéaire ordinaire en
+codant les deux réponses 0 et 1. Une telle approche pose toutefois
+plusieurs problèmes. Une droite de régression peut produire des valeurs
+prédites inférieures à 0 ou supérieures à 1, alors qu'une probabilité
+doit nécessairement demeurer entre 0 et 1. De plus, avec une réponse
+binaire, la variabilité des observations n'est pas constante : elle
+dépend directement de la probabilité de succès.
+
+La régression logistique contourne ces difficultés en ne modélisant pas
+directement $Y$ comme une fonction linéaire des prédicteurs. Elle
+établit plutôt une relation entre les prédicteurs et une transformation
+de la probabilité de l'événement $Y=1$.
+
+Dans **LogisticReg**, deux prédicteurs quantitatifs, $x_1$ et $x_2$,
+sont utilisés. Le modèle est volontairement simple afin de rendre
+visibles les principales étapes du raisonnement sans multiplier les
+paramètres.
+
+## De la probabilité à la cote
+
+Supposons qu'une observation ait une probabilité $p$ de présenter
+l'événement $Y=1$. La probabilité de l'événement contraire, $Y=0$, est
+alors $1-p$.
+
+La **cote** de l'événement $Y=1$ compare ces deux probabilités :
+
+$$
+\text{cote}=\frac{p}{1-p}
+$$
+
+Une probabilité de 0,50 correspond donc à une cote de 1 : l'événement et
+son contraire sont également probables. Une probabilité supérieure à
+0,50 produit une cote supérieure à 1, tandis qu'une probabilité
+inférieure à 0,50 produit une cote inférieure à 1.
+
+Par exemple, si $p=0,75$, la cote vaut
+
+$$
+\frac{0,75}{1-0,75}=3
+$$
+
+Cela signifie que l'événement $Y=1$ est trois fois aussi probable, au
+sens des cotes, que l'événement $Y=0$. Inversement, si $p=0,20$, la cote
+vaut $0,25$.
+
+Il est important de ne pas confondre **probabilité** et **cote**. Une
+cote de 2 ne signifie pas une probabilité de 2, ce qui serait
+impossible. Elle correspond à une probabilité de $2/(1+2)=0,667$.
+
+## De la cote au logit
+
+Les cotes sont toujours positives : elles peuvent s'approcher de 0 et
+augmenter sans limite. Pour obtenir une quantité pouvant prendre
+n'importe quelle valeur réelle, on utilise le logarithme naturel de la
+cote. Cette transformation est appelée le **logit** :
+
+$$
+\operatorname{logit}(p)
+=
+\log\left(\frac{p}{1-p}\right)
+$$
+
+Lorsque $p=0,50$, la cote vaut 1 et le logit vaut 0. Lorsque $p>0,50$,
+le logit est positif; lorsque $p<0,50$, il est négatif.
+
+C'est cette quantité que la régression logistique modélise comme une
+combinaison linéaire des prédicteurs.
+
+## Le modèle utilisé dans LogisticReg
+
+Avec les deux prédicteurs de l'application, le modèle de population
+s'écrit :
+
+$$
+\log\left(\frac{p}{1-p}\right)
+=
+\beta_0+\beta_1x_1+\beta_2x_2
+$$
+
+La partie droite de l'équation est appelée le **prédicteur linéaire** et
+est souvent notée $\eta$ :
+
+$$
+\eta=\beta_0+\beta_1x_1+\beta_2x_2
+$$
+
+Le paramètre $\beta_0$ est la constante. Il détermine la valeur du logit
+lorsque $x_1=0$ et $x_2=0$. Les paramètres $\beta_1$ et $\beta_2$
+décrivent les changements du logit associés respectivement à une
+augmentation d'une unité de $x_1$ et de $x_2$, lorsque l'autre
+prédicteur est maintenu constant.
+
+Cette interprétation sur l'échelle du logit est mathématiquement
+correcte, mais elle n'est pas toujours la plus intuitive. Nous verrons
+au chapitre consacré à l'estimation que l'exponentiation des
+coefficients permet de les exprimer sous forme de **rapports de cotes**,
+généralement plus faciles à interpréter.
+
+## Revenir à une probabilité
+
+Le prédicteur linéaire $\eta$ peut prendre n'importe quelle valeur
+réelle. Pour revenir à une probabilité comprise entre 0 et 1, on
+applique la transformation logistique :
+
+$$
+p(Y=1)
+=
+\frac{1}{1+e^{-\eta}}
+$$
+
+ou, en remplaçant $\eta$ par le modèle à deux prédicteurs,
+
+$$
+p(Y=1)
+=
+\frac{1}
+{1+e^{-(\beta_0+\beta_1x_1+\beta_2x_2)}}
+$$
+
+Cette transformation produit la courbe en S caractéristique de la
+régression logistique. Pour des valeurs très négatives de $\eta$, la
+probabilité se rapproche de 0. Pour des valeurs très positives, elle se
+rapproche de 1. Lorsque $\eta=0$, la probabilité vaut 0,50.
+
+La courbe logistique affichée dans l'application permet précisément
+d'observer cette transformation. Les combinaisons de $x_1$ et $x_2$
+produisent d'abord des valeurs de $\eta$, qui sont ensuite converties en
+probabilités de $Y=1$.
+
+## Modéliser une probabilité n'est pas encore classifier
+
+Cette distinction constitue un fil conducteur important pour la suite du
+manuel. Une régression logistique fournit, pour chaque observation, une
+probabilité estimée. Une probabilité de 0,72 n'est pas en elle-même une
+classification : elle exprime le degré auquel le modèle associe cette
+observation à l'événement $Y=1$.
+
+Pour obtenir une décision binaire, il faut introduire un **seuil de
+classification**. Avec un seuil de 0,50, par exemple, une probabilité
+estimée d'au moins 0,50 pourrait être classée 1 et une probabilité
+inférieure à 0,50 classée 0. Mais 0,50 n'est pas un seuil
+universellement préférable. Le choix du seuil modifie les erreurs de
+classification et sera étudié plus loin à l'aide de la matrice de
+confusion et de la courbe ROC.
+
+On peut donc résumer la logique générale de l'application ainsi :
+
+$$
+x_1,x_2
+\longrightarrow
+\eta
+\longrightarrow
+p(Y=1)
+\longrightarrow
+\text{seuil}
+\longrightarrow
+\text{classification}
+$$
+
+Les premiers chapitres s'intéresseront surtout au passage des
+prédicteurs aux probabilités. Les chapitres suivants examineront comment
+ces probabilités peuvent être utilisées pour distinguer les observations
+positives et négatives.
+
+## Une délimitation volontaire
+
+**LogisticReg** utilise deux prédicteurs quantitatifs et un modèle
+additif. Cette structure est suffisamment riche pour illustrer
+l'estimation simultanée de plusieurs coefficients, leur interprétation,
+la production de probabilités et l'évaluation des classifications, tout
+en maintenant une représentation claire du modèle.
+
+La régression logistique peut naturellement être étendue à des
+prédicteurs catégoriels, à des transformations non linéaires, à des
+interactions et à un nombre beaucoup plus grand de variables. Ces
+extensions ne sont pas nécessaires pour comprendre le parcours proposé
+ici. En particulier, une interaction entre $x_1$ et $x_2$ rendrait les
+effets des prédicteurs conditionnels à la valeur de l'autre variable et
+demanderait une interprétation plus élaborée des rapports de cotes. Elle
+n'est donc pas incluse dans l'application.
+
+Le but du manuel est d'approfondir l'interprétation du modèle présenté
+dans **LogisticReg**, plutôt que de couvrir toutes les formes possibles
+de régression logistique.

@@ -1,0 +1,354 @@
+
+# Courbe ROC et choix du seuil
+
+Une régression logistique fournit, pour chaque observation, une
+probabilité estimée de $Y=1$. Dans le chapitre précédent, nous avons vu
+qu'un **seuil de classification** permet de transformer ces probabilités
+en décisions binaires. Une question demeure cependant ouverte :
+**comment choisir ce seuil?**
+
+La courbe ROC (*Receiver Operating Characteristic*) répond précisément à
+cette question. Plutôt que d'évaluer le modèle pour une seule valeur du
+seuil, elle examine **tous les seuils possibles**, depuis 0 jusqu'à 1.
+Elle montre ainsi comment évoluent simultanément la sensibilité et la
+spécificité lorsque la règle de classification est modifiée.
+
+L'onglet **ROC** de *LogisticReg* permet d'explorer cette idée de
+manière interactive.
+
+## Pourquoi une courbe ROC?
+
+Supposons qu'un modèle attribue des probabilités à dix observations. Si
+l'on choisit un seuil de 0,50, certaines observations seront classées
+positives et d'autres négatives. Mais rien n'oblige à utiliser 0,50. On
+pourrait choisir 0,30, 0,65 ou 0,80.
+
+Chaque seuil produit une **matrice de confusion différente**. Les
+nombres de vrais positifs, de faux positifs, de vrais négatifs et de
+faux négatifs changent. La courbe ROC résume l'ensemble de ces
+possibilités dans un seul graphique.
+
+Elle répond à une question très simple :
+
+> Si l'on fait varier progressivement le seuil, comment évolue la
+> capacité du modèle à distinguer les observations positives des
+> observations négatives?
+
+## Construire la courbe ROC
+
+Pour chaque seuil, on calcule deux quantités :
+
+-   la **sensibilité**;
+-   le **taux de faux positifs**.
+
+Le taux de faux positifs est défini par
+
+$$
+FPR=\frac{FP}{FP+VN}
+$$
+
+Comme nous l'avons vu au chapitre précédent,
+
+$$
+FPR=1-\text{Spécificité}
+$$
+
+La courbe ROC place donc :
+
+-   **en abscisse** : le taux de faux positifs;
+-   **en ordonnée** : la sensibilité.
+
+Chaque seuil correspond à un point différent sur cette courbe.
+
+## Pourquoi utiliser le taux de faux positifs?
+
+On pourrait se demander pourquoi la courbe ROC n'utilise pas directement
+la spécificité.
+
+La raison est essentiellement géométrique. Lorsque le seuil diminue, la
+sensibilité augmente généralement, mais le taux de faux positifs
+augmente lui aussi. Les deux axes évoluent donc dans le même sens, ce
+qui permet de visualiser clairement le compromis entre les deux.
+
+Une courbe ROC idéale monte rapidement vers le coin supérieur gauche du
+graphique. Une courbe peu performante reste proche de la diagonale.
+
+## Les points extrêmes
+
+Les deux extrêmes permettent de comprendre intuitivement la courbe.
+
+### Un seuil très élevé
+
+Si le seuil est proche de 1, presque aucune observation n'est classée
+positive.
+
+Les conséquences sont prévisibles :
+
+-   très peu de faux positifs;
+-   mais beaucoup de faux négatifs;
+-   une sensibilité faible;
+-   une spécificité élevée.
+
+Le point correspondant se situe près du coin inférieur gauche de la
+courbe.
+
+### Un seuil très faible
+
+À l'inverse, si le seuil est proche de 0, presque toutes les
+observations sont classées positives.
+
+On obtient alors :
+
+-   une sensibilité très élevée;
+-   mais également beaucoup de faux positifs;
+-   une spécificité faible.
+
+Le point se déplace vers le coin supérieur droit.
+
+La courbe ROC est obtenue en reliant tous les points intermédiaires.
+
+## Comment lire la courbe ROC
+
+Une bonne courbe ROC s'approche rapidement du coin supérieur gauche.
+
+```{=html}
+<svg viewBox="0 0 320 220" role="img" aria-label="Schéma d&#39;une courbe ROC avec la diagonale de référence et une courbe performante qui s&#39;incurve vers le coin supérieur gauche.">
+```
+`<rect width="320" height="220" fill="white"/>`{=html}`<line x1="50" y1="20" x2="50" y2="180" stroke="#444"/>`{=html}`<line x1="50" y1="180" x2="290" y2="180" stroke="#444"/>`{=html}`<line x1="50" y1="180" x2="290" y2="20" stroke="#999" stroke-dasharray="5,5"/>`{=html}`<path d="M50,180 C60,70 120,30 290,20" fill="none" stroke="#2563eb" stroke-width="3"/>`{=html}`<circle cx="110" cy="55" r="4" fill="#dc2626"/>`{=html}`<text x="110" y="45" font-size="10" text-anchor="middle">`{=html}Bon
+seuil`</text>`{=html}`<text x="170" y="200" font-size="11" text-anchor="middle">`{=html}Taux
+de faux
+positifs`</text>`{=html}`<text x="18" y="105" font-size="11" text-anchor="middle" transform="rotate(-90 18 105)">`{=html}Sensibilité`</text>`{=html}`<text x="180" y="95" font-size="10" fill="#666">`{=html}Hasard`</text>`{=html}
+```{=html}
+</svg>
+```
+Plus la courbe est proche de ce coin, plus il est possible d'obtenir
+simultanément une forte sensibilité et un faible taux de faux positifs.
+
+À l'inverse, une courbe proche de la diagonale indique que le modèle
+distingue peu les deux classes.
+
+## La diagonale de référence
+
+La diagonale représente un classificateur qui ne possède **aucun pouvoir
+discriminant**.
+
+Autrement dit, les probabilités produites par ce classificateur ne
+permettent pas de mieux distinguer les deux classes qu'un choix
+aléatoire.
+
+Dans ce cas, augmenter la sensibilité s'accompagne exactement de la même
+augmentation du taux de faux positifs.
+
+Une courbe ROC utile doit donc se situer **au-dessus** de cette
+diagonale.
+
+## L'aire sous la courbe (AUC)
+
+L'**AUC** (*Area Under the Curve*) résume la qualité globale de
+discrimination du modèle.
+
+Sa valeur est comprise entre 0,50 et 1.
+
+-   **0,50** : aucune capacité de discrimination;
+-   **1,00** : discrimination parfaite.
+
+On peut interpréter l'AUC de manière très intuitive :
+
+> C'est la probabilité qu'une observation réellement positive reçoive
+> une probabilité plus élevée qu'une observation réellement négative
+> choisie au hasard.
+
+Ainsi, une AUC de 0,85 indique que, dans environ 85 % des comparaisons
+entre une observation positive et une observation négative, le modèle
+attribue une probabilité plus élevée à l'observation positive.
+
+Cette interprétation est souvent plus parlante que la simple valeur
+numérique.
+
+## Comment interpréter une AUC?
+
+Une échelle pratique consiste à considérer que :
+
+  AUC           Interprétation
+  ------------- ---------------------------
+  0,50          Aucune discrimination
+  0,60 à 0,70   Faible discrimination
+  0,70 à 0,80   Discrimination acceptable
+  0,80 à 0,90   Bonne discrimination
+  0,90 à 1,00   Excellente discrimination
+
+Ces catégories ne constituent pas des règles absolues. L'utilité réelle
+d'un modèle dépend toujours du contexte d'utilisation.
+
+## Pourquoi une bonne AUC n'est pas suffisante
+
+Il est tentant de conclure qu'une AUC élevée garantit une bonne
+classification. Ce n'est pourtant pas le cas.
+
+L'AUC évalue la **capacité du modèle à ordonner les observations selon
+leur probabilité**. Elle ne dit pas quel seuil sera utilisé ensuite.
+
+Deux utilisateurs peuvent choisir des seuils différents et obtenir des
+matrices de confusion très différentes, alors que l'AUC du modèle est
+exactement la même.
+
+Autrement dit :
+
+-   l'AUC évalue le **modèle**;
+-   le seuil détermine la **décision de classification**.
+
+Ces deux niveaux doivent rester distincts.
+
+## Choisir un seuil
+
+Puisqu'il existe une infinité de seuils possibles, il faut souvent
+utiliser un critère de sélection.
+
+*LogisticReg* permet de comparer deux critères classiques.
+
+### Le critère de Youden
+
+L'indice de Youden est défini par
+
+$$
+J=\text{Sensibilité}+\text{Spécificité}-1
+$$
+
+Sa valeur maximale est obtenue lorsque le compromis entre sensibilité et
+spécificité est le plus favorable selon ce critère.
+
+Le seuil associé au plus grand indice de Youden est souvent utilisé
+comme point de départ lorsqu'aucune préférence particulière n'est donnée
+aux deux types d'erreurs.
+
+### La distance au coin supérieur gauche
+
+Une autre approche consiste à rechercher le point de la courbe ROC le
+plus proche du coin supérieur gauche, c'est-à-dire du point idéal :
+
+$$
+(0,1)
+$$
+
+La distance utilisée est
+
+$$
+d=
+\sqrt{(1-\text{Sensibilité})^2+(1-\text{Spécificité})^2}
+$$
+
+Le seuil retenu est celui qui minimise cette distance.
+
+Cette approche privilégie également un compromis entre les deux mesures,
+mais par une logique géométrique plutôt que par une somme d'indices.
+
+## Les deux critères donnent-ils toujours le même seuil?
+
+Pas nécessairement.
+
+Dans de nombreux jeux de données, les deux critères conduisent à des
+seuils très semblables. Dans d'autres situations, ils peuvent proposer
+des valeurs différentes.
+
+Cela ne signifie pas qu'un critère est « vrai » et que l'autre est «
+faux ». Ils optimisent simplement des objectifs légèrement différents.
+
+C'est pourquoi l'application permet de comparer les deux.
+
+## Le seuil dépend du problème étudié
+
+Les critères statistiques sont utiles, mais ils ne remplacent pas le
+jugement substantiel.
+
+Prenons deux exemples.
+
+### Dépister une maladie
+
+Si manquer un cas positif est particulièrement grave, on préférera
+souvent un seuil relativement faible. On acceptera davantage de faux
+positifs afin de réduire les faux négatifs.
+
+### Déclencher une intervention coûteuse
+
+Si une classification positive entraîne une intervention longue ou
+coûteuse, on pourra préférer un seuil plus élevé afin de limiter les
+faux positifs.
+
+Le « meilleur » seuil dépend donc des conséquences des décisions, et non
+uniquement des statistiques produites par le modèle.
+
+## Le graphique à double axe
+
+L'application propose également un graphique où la sensibilité et la
+spécificité sont représentées directement en fonction du seuil.
+
+Cette représentation répond à une autre question :
+
+> Que se passe-t-il lorsque je déplace progressivement le seuil?
+
+On observe généralement que :
+
+-   lorsque le seuil augmente, la sensibilité diminue;
+-   lorsque le seuil augmente, la spécificité augmente.
+
+Le point d'intersection des deux courbes constitue parfois un compromis
+intéressant, mais il ne possède pas de statut particulier en soi.
+
+L'intérêt principal de ce graphique est de visualiser immédiatement les
+conséquences d'un déplacement du seuil.
+
+## Modifier le seuil dans LogisticReg
+
+Le sous-onglet **ROC → Matrice de confusion** permet de déplacer le
+seuil à l'aide d'un curseur.
+
+Cette manipulation est particulièrement instructive. Lorsque le seuil
+change :
+
+-   les probabilités estimées restent exactement les mêmes;
+-   les coefficients du modèle restent inchangés;
+-   la courbe ROC reste identique;
+-   seule la règle de classification est modifiée.
+
+Autrement dit, on ne change **pas le modèle** : on change uniquement la
+manière dont ses probabilités sont utilisées pour prendre une décision.
+
+Cette distinction est l'une des idées les plus importantes de toute
+l'application.
+
+## Une démarche d'interprétation
+
+Lorsqu'on interprète une analyse ROC, il est utile de procéder dans un
+ordre logique.
+
+1.  Examiner d'abord l'AUC afin d'évaluer le pouvoir discriminant
+    général du modèle.
+2.  Observer ensuite la forme de la courbe ROC.
+3.  Comparer les seuils proposés par les différents critères.
+4.  Examiner enfin la matrice de confusion correspondant au seuil
+    retenu.
+
+Cette démarche évite de choisir un seuil uniquement parce qu'il est
+proposé par un algorithme. Elle oblige au contraire à réfléchir aux
+conséquences pratiques de la décision.
+
+## Ce qu'il faut retenir
+
+La courbe ROC ne remplace pas la régression logistique. Elle complète
+son interprétation lorsque le modèle est utilisé pour distinguer deux
+classes.
+
+Elle permet de comprendre qu'un même modèle peut conduire à des
+classifications différentes selon le seuil retenu, et que ce choix
+dépend autant des objectifs de l'analyse que des propriétés statistiques
+du modèle.
+
+Dans **LogisticReg**, l'exploration interactive de la courbe ROC, des
+différents critères de sélection et de la matrice de confusion permet
+précisément de relier les probabilités estimées aux décisions de
+classification.
+
+Le dernier chapitre du manuel rassemblera maintenant l'ensemble du
+parcours de l'application et montrera comment interpréter une analyse
+complète, depuis l'estimation du modèle jusqu'à l'évaluation de ses
+performances.

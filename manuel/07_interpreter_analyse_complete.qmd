@@ -1,0 +1,332 @@
+
+# Interpréter une analyse complète
+
+Les chapitres précédents ont examiné séparément les principales
+composantes d'une régression logistique : le modèle, les coefficients,
+les rapports de cotes, les probabilités estimées, la classification, la
+matrice de confusion et la courbe ROC. Une analyse complète exige
+maintenant de **relier ces éléments sans les confondre**.
+
+Le parcours de **LogisticReg** peut être résumé ainsi :
+
+$$
+\text{données}
+\longrightarrow
+\text{modèle estimé}
+\longrightarrow
+\text{probabilités}
+\longrightarrow
+\text{discrimination}
+\longrightarrow
+\text{seuil}
+\longrightarrow
+\text{classification}
+$$
+
+Chaque étape répond à une question différente. Une bonne interprétation
+respecte cet ordre et évite de demander à un indice de répondre à une
+question pour laquelle il n'a pas été conçu.
+
+## Commencer par le modèle estimé
+
+L'interprétation débute par les coefficients du modèle :
+
+$$
+\operatorname{logit}(p)
+=
+b_0+b_1x_1+b_2x_2
+$$
+
+La première question est de savoir comment $x_1$ et $x_2$ sont associés
+à la probabilité de $Y=1$ lorsque l'autre prédicteur est maintenu
+constant.
+
+Le signe d'un coefficient indique la direction de l'association. Un
+coefficient positif signifie qu'une augmentation du prédicteur augmente
+le logit de $Y=1$; un coefficient négatif indique l'inverse.
+
+L'interprétation devient généralement plus intuitive lorsque le
+coefficient est exponentié :
+
+$$
+OR=e^b
+$$
+
+Le rapport de cotes indique alors par quel facteur les cotes de $Y=1$
+sont multipliées lorsqu'un prédicteur augmente d'une unité, toutes
+choses égales par ailleurs.
+
+Il faut accompagner cette estimation de son incertitude. L'erreur-type,
+l'intervalle de confiance, la statistique $z$ et la valeur $p$
+renseignent sur la précision de l'estimation et sur la quantité
+d'évidence contre l'hypothèse d'un coefficient nul.
+
+Une interprétation complète ne devrait donc jamais se réduire à une
+suite de valeurs $p$.
+
+## Passer des coefficients aux probabilités
+
+Les coefficients ne constituent pas la fin de l'analyse. Pour chaque
+observation, ils se combinent avec les valeurs des prédicteurs afin de
+produire
+
+$$
+\hat{\eta}
+=
+b_0+b_1x_1+b_2x_2
+$$
+
+puis
+
+$$
+\hat{p}(Y=1)
+=
+\frac{1}{1+e^{-\hat{\eta}}}
+$$
+
+La courbe logistique de l'application permet de visualiser cette
+transformation.
+
+Cette étape est importante parce que les coefficients agissent
+linéairement sur le **logit**, mais non sur la probabilité. Une même
+variation de $\hat{\eta}$ peut produire un changement important de
+probabilité près du centre de la courbe et un changement beaucoup plus
+faible près de 0 ou de 1.
+
+Les probabilités individuelles constituent donc une traduction concrète
+du modèle estimé.
+
+## Examiner la discrimination avant de choisir un seuil
+
+Si l'objectif comporte une classification, il est utile d'examiner
+d'abord la capacité du modèle à ordonner correctement les observations
+positives et négatives.
+
+La courbe ROC et l'AUC répondent à cette question sans imposer un seuil
+unique.
+
+Une AUC élevée indique que les observations réellement positives ont
+généralement des probabilités estimées plus élevées que les observations
+réellement négatives. Une AUC proche de 0,50 indique au contraire une
+faible capacité de discrimination.
+
+Cette étape doit précéder l'interprétation d'une matrice de confusion
+particulière. La matrice dépend d'un seuil; l'AUC résume le pouvoir
+discriminant du modèle sur l'ensemble des seuils.
+
+## Choisir ensuite une règle de classification
+
+Une fois les probabilités produites, une décision binaire exige un seuil
+$c$ :
+
+$$
+\hat{Y}
+=
+\begin{cases}
+1 & \text{si } \hat{p}\ge c \\
+0 & \text{si } \hat{p}<c
+\end{cases}
+$$
+
+Le choix du seuil ne modifie ni les coefficients, ni les probabilités,
+ni l'AUC. Il modifie uniquement la manière dont les probabilités sont
+converties en classes.
+
+Les critères de Youden et de distance au coin supérieur gauche peuvent
+suggérer des compromis raisonnables entre sensibilité et spécificité.
+Ils ne déterminent toutefois pas automatiquement le meilleur seuil dans
+un contexte réel.
+
+Le choix final doit tenir compte des conséquences des faux positifs et
+des faux négatifs.
+
+## Interpréter la matrice de confusion
+
+Une fois le seuil choisi, la matrice de confusion montre les
+conséquences concrètes de cette décision.
+
+Elle distingue :
+
+-   les vrais positifs;
+-   les vrais négatifs;
+-   les faux positifs;
+-   les faux négatifs.
+
+Les indices calculés à partir de cette matrice répondent ensuite à
+différentes questions.
+
+La **sensibilité** demande quelle proportion des observations réellement
+positives a été détectée. La **spécificité** demande quelle proportion
+des observations réellement négatives a été correctement reconnue.
+
+La **VPP** demande quelle proportion des classifications positives est
+réellement positive. La **VPN** pose la question équivalente pour les
+classifications négatives.
+
+L'**exactitude** résume la proportion totale de classifications
+correctes, mais elle ne doit pas être utilisée seule, particulièrement
+lorsque les classes sont déséquilibrées.
+
+## Un exemple d'interprétation intégrée
+
+Imaginons qu'une analyse fournisse les résultats suivants pour $x_1$ :
+
+$$
+b_1=0,65
+$$
+
+avec
+
+$$
+OR=e^{0,65}\approx1,92
+$$
+
+et que l'intervalle de confiance du coefficient exclue 0.
+
+Une première interprétation pourrait être :
+
+> À valeur constante de $x_2$, une augmentation d'une unité de $x_1$ est
+> associée à une multiplication d'environ 1,92 des cotes de $Y=1$.
+> L'estimation est suffisamment précise pour que l'intervalle de
+> confiance n'inclue pas l'absence d'association.
+
+Supposons ensuite que l'AUC soit de 0,84. On pourrait ajouter :
+
+> Les probabilités produites par le modèle présentent une bonne capacité
+> de discrimination : une observation positive choisie au hasard reçoit
+> généralement une probabilité plus élevée qu'une observation négative
+> choisie au hasard.
+
+Enfin, supposons qu'un seuil choisi produise une sensibilité de 0,88 et
+une spécificité de 0,72 :
+
+> Avec le seuil retenu, le modèle détecte 88 % des observations
+> réellement positives et reconnaît correctement 72 % des observations
+> réellement négatives. Ce choix privilégie donc relativement la
+> sensibilité, au prix d'un nombre plus élevé de faux positifs.
+
+Ces trois paragraphes ne répètent pas la même information. Ils
+interprètent successivement **l'association**, **la discrimination** et
+**la décision de classification**.
+
+## Ce qu'il faut éviter
+
+Plusieurs raccourcis peuvent conduire à une interprétation incorrecte.
+
+Dire qu'un rapport de cotes de 1,80 signifie que la probabilité augmente
+de 80 % confond les cotes et les probabilités.
+
+Dire qu'un coefficient significatif prouve que le modèle classe bien les
+observations confond l'inférence sur un prédicteur et le pouvoir
+discriminant.
+
+Dire qu'une AUC élevée garantit une excellente matrice de confusion
+ignore le rôle du seuil.
+
+Dire qu'un seuil proposé par un critère statistique est nécessairement
+le meilleur ignore les conséquences concrètes des faux positifs et des
+faux négatifs.
+
+Enfin, rapporter uniquement l'exactitude peut masquer des performances
+très différentes dans les deux classes.
+
+Une interprétation rigoureuse consiste précisément à maintenir ces
+distinctions.
+
+## Revenir à la question étudiée
+
+Les indices statistiques n'ont de sens qu'en fonction de la question
+posée.
+
+Si l'objectif principal est explicatif, l'attention portera surtout sur
+les coefficients, les rapports de cotes et leur incertitude.
+
+Si l'objectif est de produire des probabilités individuelles, il faudra
+s'intéresser davantage aux probabilités estimées et à leur utilisation.
+
+Si l'objectif est de distinguer deux groupes, l'AUC devient
+particulièrement pertinente.
+
+Si une décision binaire doit finalement être prise, le seuil, la matrice
+de confusion et le coût relatif des erreurs deviennent essentiels.
+
+La même régression logistique peut donc être examinée sous plusieurs
+angles sans que ces objectifs soient interchangeables.
+
+## Un parcours de lecture recommandé dans LogisticReg
+
+Pour analyser une simulation dans l'application, une démarche simple
+consiste à suivre l'ordre suivant.
+
+1.  Dans **Données**, examiner les observations générées et la
+    distribution des prédicteurs selon la réponse.
+2.  Dans **Analyse**, interpréter les coefficients estimés, les rapports
+    de cotes et leur incertitude.
+3.  Relier l'équation estimée à la courbe logistique afin de comprendre
+    comment le modèle produit des probabilités.
+4.  Dans **Prédictions**, examiner quelques observations individuelles
+    et suivre le passage de $x_1$ et $x_2$ à $\hat{\eta}$ puis à
+    $\hat{p}(Y=1)$.
+5.  Dans **ROC**, examiner l'AUC et le compromis entre sensibilité et
+    spécificité.
+6.  Comparer les critères de sélection du seuil.
+7.  Dans **Matrice de confusion**, déplacer le seuil et observer
+    directement les conséquences sur les vrais et faux positifs et
+    négatifs.
+
+L'intérêt de la simulation est de pouvoir répéter ce parcours après
+avoir modifié la taille de l'échantillon ou les paramètres du modèle. On
+peut ainsi observer ce qui change et ce qui demeure conceptuellement
+identique.
+
+## Ce que LogisticReg cherche à faire comprendre
+
+L'application ne cherche pas à couvrir toutes les formes possibles de
+régression logistique. Elle utilise volontairement deux prédicteurs
+quantitatifs et un modèle additif afin de rendre visible la logique
+fondamentale de la méthode.
+
+Cette logique peut être résumée en quelques idées.
+
+Les prédicteurs sont d'abord combinés sur l'échelle du logit. Les
+coefficients peuvent être interprétés à l'aide des rapports de cotes. Le
+modèle transforme ensuite le prédicteur linéaire en probabilités. Ces
+probabilités peuvent être évaluées du point de vue de leur pouvoir
+discriminant. Enfin, si une décision binaire est nécessaire, un seuil
+transforme les probabilités en classifications et détermine le compromis
+entre différents types d'erreurs.
+
+Ainsi, la régression logistique ne se réduit ni à une équation, ni à une
+valeur $p$, ni à une courbe ROC, ni à une matrice de confusion. Ces
+éléments correspondent à des étapes différentes d'un même raisonnement.
+
+## Conclusion
+
+Le principal objectif de **LogisticReg** et de ce manuel est de rendre
+ce raisonnement explicite :
+
+$$
+\boxed{
+\text{prédicteurs}
+\rightarrow
+\text{logit}
+\rightarrow
+\text{probabilités}
+\rightarrow
+\text{discrimination}
+\rightarrow
+\text{seuil}
+\rightarrow
+\text{classification}
+}
+$$
+
+Comprendre cette chaîne permet d'interpréter une régression logistique
+avec davantage de rigueur. On sait alors ce que décrivent les
+coefficients, ce que représentent les probabilités, ce que mesure l'AUC
+et pourquoi la qualité d'une classification dépend finalement d'une
+décision sur le seuil.
+
+C'est cette distinction entre **modéliser une probabilité** et **prendre
+une décision à partir de cette probabilité** qui constitue le fil
+conducteur de l'ensemble du parcours.

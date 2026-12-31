@@ -1,0 +1,380 @@
+
+# Estimer et interpréter le modèle
+
+Une fois les données simulées, l'étape suivante consiste à ajuster une
+régression logistique à l'échantillon. L'objectif est alors d'estimer
+les coefficients du modèle, d'évaluer leur incertitude et surtout de
+leur donner une interprétation substantielle.
+
+Dans **LogisticReg**, le modèle ajusté est
+
+$$
+\log\left(\frac{p}{1-p}\right)
+=
+b_0+b_1x_1+b_2x_2
+$$
+
+où $b_0$, $b_1$ et $b_2$ sont les estimations obtenues à partir de
+l'échantillon. Ces coefficients jouent le même rôle que les paramètres
+de population $\beta_0$, $\beta_1$ et $\beta_2$, mais ils sont soumis à
+la variabilité d'échantillonnage.
+
+## L'estimation par maximum de vraisemblance
+
+Contrairement à la régression linéaire ordinaire, la régression
+logistique n'est pas généralement estimée par la méthode des moindres
+carrés. Elle utilise le **maximum de vraisemblance**.
+
+L'idée générale est simple : parmi les différentes valeurs possibles des
+coefficients, on cherche celles qui rendent les réponses observées les
+plus plausibles compte tenu du modèle. Pour chaque observation, le
+modèle attribue une probabilité à $Y=1$ et une probabilité
+complémentaire à $Y=0$. Les coefficients sont choisis de manière à
+maximiser la vraisemblance de l'ensemble des réponses effectivement
+observées.
+
+Il n'est pas nécessaire, pour utiliser ou interpréter correctement le
+modèle, de développer ici toute la mécanique du calcul numérique. Ce
+qu'il faut retenir est que l'estimation fournit les valeurs de $b_0$,
+$b_1$ et $b_2$ qui décrivent le mieux l'échantillon selon le modèle
+logistique choisi.
+
+## Lire le tableau d'estimation
+
+Dans l'onglet **Analyse**, l'application présente pour chaque paramètre
+:
+
+-   l'estimation du coefficient;
+-   le rapport de cotes;
+-   l'erreur-type;
+-   l'intervalle de confiance à 95 %;
+-   la statistique $z$;
+-   la valeur $p$.
+
+Ces informations répondent à des questions différentes. L'estimation
+décrit la direction et l'amplitude de l'association sur l'échelle du
+logit. L'erreur-type et l'intervalle de confiance décrivent
+l'incertitude. La statistique $z$ et la valeur $p$ permettent d'évaluer
+la compatibilité des données avec l'hypothèse d'un coefficient nul.
+
+L'interprétation ne devrait donc pas se limiter à regarder si une valeur
+$p$ est inférieure à un seuil conventionnel. La taille de l'effet
+estimé, son incertitude et son sens substantiel sont tout aussi
+importants.
+
+## Interpréter un coefficient logistique
+
+Considérons le coefficient $b_1$ associé à $x_1$. Le modèle peut
+s'écrire
+
+$$
+\operatorname{logit}(p)
+=
+b_0+b_1x_1+b_2x_2
+$$
+
+Si $x_1$ augmente d'une unité pendant que $x_2$ demeure constant, le
+logit augmente de $b_1$.
+
+Ainsi, si $b_1>0$, une augmentation de $x_1$ est associée à une
+augmentation de la probabilité de $Y=1$. Si $b_1<0$, elle est associée à
+une diminution de cette probabilité.
+
+Cependant, $b_1$ n'est pas un changement direct de probabilité. Dire que
+$b_1=0,50$ ne signifie pas que la probabilité augmente de 0,50 lorsqu'on
+augmente $x_1$ d'une unité. Le coefficient agit sur l'échelle du logit.
+
+C'est pourquoi les **rapports de cotes** sont généralement plus faciles
+à interpréter.
+
+## Du coefficient au rapport de cotes
+
+Le rapport de cotes associé à un coefficient s'obtient en exponentiant
+ce coefficient :
+
+$$
+OR=e^b
+$$
+
+Pour $x_1$,
+
+$$
+OR_{x_1}=e^{b_1}
+$$
+
+et pour $x_2$,
+
+$$
+OR_{x_2}=e^{b_2}
+$$
+
+Le rapport de cotes compare les cotes de $Y=1$ après une augmentation
+d'une unité du prédicteur aux cotes avant cette augmentation, lorsque
+les autres prédicteurs sont maintenus constants.
+
+Une valeur de $OR=1$ correspond à l'absence d'association. Une valeur
+supérieure à 1 indique une augmentation des cotes de $Y=1$. Une valeur
+inférieure à 1 indique une diminution.
+
+## Interpréter un rapport de cotes supérieur à 1
+
+Supposons que
+
+$$
+b_1=0,693
+$$
+
+Alors
+
+$$
+e^{0,693}\approx 2
+$$
+
+Le rapport de cotes est donc d'environ 2. On peut dire que, pour une
+augmentation d'une unité de $x_1$, les cotes de $Y=1$ sont multipliées
+par 2, lorsque $x_2$ est maintenu constant.
+
+On peut aussi exprimer ce résultat sous forme de variation relative des
+cotes :
+
+$$
+(OR-1)\times 100
+$$
+
+Ici,
+
+$$
+(2-1)\times 100=100\%
+$$
+
+Les cotes sont donc environ 100 % plus élevées.
+
+Cette formulation concerne les **cotes**, et non directement les
+probabilités. Une multiplication des cotes par 2 ne correspond pas à un
+doublement de la probabilité.
+
+## Interpréter un rapport de cotes inférieur à 1
+
+Supposons maintenant que
+
+$$
+b_1=-0,693
+$$
+
+Alors
+
+$$
+e^{-0,693}\approx 0,50
+$$
+
+Une augmentation d'une unité de $x_1$ multiplie donc les cotes de $Y=1$
+par 0,50, toutes choses égales par ailleurs. Autrement dit, les cotes
+sont réduites de 50 %.
+
+Pour exprimer la diminution en pourcentage, on peut utiliser
+
+$$
+(1-OR)\times 100
+$$
+
+Ici,
+
+$$
+(1-0,50)\times 100=50\%
+$$
+
+Cette façon de présenter un OR inférieur à 1 est souvent plus intuitive
+que de dire simplement que les cotes sont multipliées par 0,50.
+
+## Pourquoi un rapport de cotes n'est pas un rapport de probabilités
+
+Cette distinction est essentielle. Si la probabilité initiale vaut 0,20,
+les cotes sont
+
+$$
+\frac{0,20}{0,80}=0,25
+$$
+
+Si un effet multiplie les cotes par 2, les nouvelles cotes valent 0,50.
+La probabilité correspondante est alors
+
+$$
+\frac{0,50}{1+0,50}=0,333
+$$
+
+La probabilité est passée de 0,20 à environ 0,33, et non à 0,40.
+
+Le rapport de cotes agit donc de manière constante sur les cotes, mais
+son effet sur la probabilité dépend du niveau de probabilité de départ.
+C'est une conséquence directe de la forme non linéaire de la fonction
+logistique.
+
+## Interpréter la constante
+
+La constante $b_0$ représente le logit de $Y=1$ lorsque
+
+$$
+x_1=0
+\quad\text{et}\quad
+x_2=0
+$$
+
+Son exponentielle,
+
+$$
+e^{b_0}
+$$
+
+représente alors les cotes de $Y=1$ à cette combinaison de valeurs.
+
+Cette interprétation peut être utile si $x_1=0$ et $x_2=0$ ont un sens
+substantiel. Sinon, la constante reste une composante nécessaire du
+modèle mais n'a pas nécessairement d'interprétation substantielle
+importante.
+
+Dans **LogisticReg**, les prédicteurs sont simulés autour de 0. La
+constante conserve donc ici une interprétation naturelle comme niveau de
+référence lorsque les deux prédicteurs se situent à leur centre.
+
+## L'erreur-type
+
+Une estimation obtenue à partir d'un échantillon n'est pas exacte. Si
+l'on répétait la simulation et l'estimation un grand nombre de fois, le
+coefficient estimé varierait d'un échantillon à l'autre.
+
+L'**erreur-type** mesure cette incertitude d'échantillonnage. Une petite
+erreur-type indique une estimation relativement précise; une grande
+erreur-type indique davantage d'incertitude.
+
+La taille de l'erreur-type dépend notamment de la taille de
+l'échantillon, de la variabilité des prédicteurs et de la quantité
+d'information disponible dans les données.
+
+## La statistique $z$ et la valeur $p$
+
+Pour chaque coefficient, la statistique de Wald est calculée sous la
+forme
+
+$$
+z=\frac{b}{SE(b)}
+$$
+
+Elle compare donc la taille du coefficient estimé à son erreur-type.
+
+Sous l'hypothèse nulle
+
+$$
+H_0:\beta=0
+$$
+
+une valeur absolue de $z$ importante fournit davantage d'évidence contre
+l'absence d'association.
+
+La valeur $p$ résume cette comparaison. Une petite valeur $p$ indique
+que l'estimation observée serait difficile à expliquer si le coefficient
+de population était réellement nul.
+
+Il faut toutefois éviter de confondre **signification statistique** et
+**importance substantielle**. Un très grand échantillon peut rendre
+statistiquement détectable un effet très faible, tandis qu'un petit
+échantillon peut produire une estimation substantielle mais imprécise.
+
+## L'intervalle de confiance
+
+L'application présente un intervalle de confiance à 95 % pour chaque
+coefficient. Sous une approximation de Wald, cet intervalle est
+construit à partir de
+
+$$
+b\pm 1,96\,SE(b)
+$$
+
+L'intervalle fournit une plage de valeurs compatibles avec les données
+et le modèle, compte tenu de l'incertitude d'échantillonnage.
+
+Pour un coefficient logistique, un intervalle qui contient 0 indique que
+les données restent compatibles avec l'absence d'effet au niveau
+conventionnel correspondant. Si l'on exponentie les bornes de
+l'intervalle du coefficient, on obtient un intervalle de confiance pour
+le rapport de cotes.
+
+Ainsi, sur l'échelle des rapports de cotes, la valeur de référence n'est
+plus 0 mais 1 :
+
+$$
+OR=1
+$$
+
+correspond à l'absence d'association.
+
+## Paramètre vrai et estimation observée
+
+Dans une analyse réelle, on ne connaît jamais la valeur exacte de
+$\beta_1$ ou de $\beta_2$. Dans la simulation, en revanche, ces
+paramètres ont été fixés avant de produire les données.
+
+Cela permet une comparaison pédagogique particulièrement utile. Une
+estimation peut être légèrement supérieure ou inférieure à la valeur
+utilisée pour générer les données sans que cela indique un problème.
+L'écart provient de la variabilité d'échantillonnage.
+
+Lorsque la taille de l'échantillon augmente, les estimations ont
+généralement tendance à se rapprocher des paramètres de population et
+les intervalles de confiance à devenir plus étroits. Mais aucune
+simulation particulière ne garantit une correspondance parfaite.
+
+## Coefficient significatif et pouvoir prédictif
+
+Un point mérite une attention particulière : un coefficient
+statistiquement différent de 0 n'implique pas nécessairement que le
+modèle classera parfaitement les observations.
+
+L'inférence sur les coefficients et l'évaluation du pouvoir discriminant
+répondent à des questions différentes.
+
+Le tableau des coefficients demande essentiellement :
+
+> Les prédicteurs sont-ils associés à la probabilité de $Y=1$, et quelle
+> est la taille de cette association?
+
+La courbe ROC et la matrice de confusion demanderont plutôt :
+
+> Dans quelle mesure les probabilités produites par le modèle
+> permettent-elles de distinguer les observations 0 et 1?
+
+Un modèle peut donc contenir des associations clairement estimées tout
+en présentant un chevauchement important entre les deux classes. Cette
+distinction entre **explication** et **classification** est fondamentale
+pour interpréter correctement une régression logistique.
+
+## Une formulation d'interprétation
+
+Supposons qu'un modèle produise pour $x_1$ :
+
+$$
+b_1=0,60
+$$
+
+et donc
+
+$$
+OR=e^{0,60}\approx 1,82
+$$
+
+Une interprétation adéquate serait :
+
+> À valeur constante de $x_2$, une augmentation d'une unité de $x_1$ est
+> associée à une multiplication d'environ 1,82 des cotes de $Y=1$, soit
+> une augmentation d'environ 82 % des cotes.
+
+Cette formulation précise trois éléments importants : le prédicteur
+concerné, le maintien de l'autre prédicteur constant et le fait que
+l'effet porte sur les **cotes**.
+
+Elle évite en revanche une formulation incorrecte comme :
+
+> Une augmentation d'une unité de $x_1$ augmente la probabilité de 82 %.
+
+Le chapitre suivant montrera comment les coefficients estimés se
+combinent pour produire, pour chaque observation, un prédicteur linéaire
+puis une probabilité estimée.

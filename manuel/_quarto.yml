@@ -1,0 +1,67 @@
+project:
+  type: book
+  output-dir: _book
+book:
+  sidebar:
+    header: "[🖥️ Ouvrir l’application](https://shiny.dcstats.org/LogisticReg/){.lien-app target=\"_blank\" style=\"display: inline-block; font-size: 1.05rem; font-weight: 600; line-height: 1.4; padding: .45rem .8rem; border-radius: .4rem; background: #0a58ca; color: #fff; text-decoration: none;\"}"
+  title: "Régression logistique"
+  subtitle: "Manuel d’accompagnement de l’application LogisticReg"
+  author: "Daniel Coulombe"
+  downloads: [pdf, epub]
+  
+  chapters:
+    - index.qmd
+    - 01_comprendre_regression_logistique.qmd
+    - 02_simuler_donnees_binaires.qmd
+    - 03_estimer_interpreter_modele.qmd
+    - 04_predicteur_lineaire_probabilite.qmd
+    - 05_probabilite_classification.qmd
+    - 06_courbe_ROC_choix_du_seuil.qmd
+    - 07_interpreter_analyse_complete.qmd
+    - 08_exemple_complet_depistage_cancer.qmd
+    - references.qmd
+
+bibliography: references.bib
+    
+lang: fr
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-location: right
+    toc-title: "Table des matières"
+    number-sections: true
+    smooth-scroll: true
+    link-external-newwindow: true
+
+  pdf:
+    documentclass: scrreprt
+    toc: true
+    toc-title: "Table des matières"
+    number-sections: true
+    include-before-body: cover.tex
+    include-in-header:
+      text: |
+        \usepackage{amsmath}
+        \usepackage{amssymb}
+        \usepackage{graphicx}
+        \usepackage{eso-pic}
+    geometry:
+      - top=25mm
+      - bottom=25mm
+      - left=28mm
+      - right=28mm
+
+  epub:
+    number-sections: true
+    cover-image: cover.png
+    toc: true
+    toc-depth: 2
+    toc-title: "Table des matières"
+
+execute:
+  echo: false            
+  warning: false
+  message: false
+  freeze: auto  

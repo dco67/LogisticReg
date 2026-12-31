@@ -1,0 +1,42 @@
+---
+author: Daniel Coulombe
+subtitle: Manuel d'accompagnement de l'application LogisticReg
+title: Régression logistique
+---
+
+# Préface {.unnumbered}
+
+**Application** : [shiny.dcstats.org/LogisticReg](https://shiny.dcstats.org/LogisticReg/){target="_blank"}
+
+Ce manuel accompagne l'application pédagogique **LogisticReg**. Il
+approfondit les notions nécessaires pour comprendre une régression
+logistique, interpréter les résultats produits par l'application et
+relier les probabilités estimées aux décisions de classification.
+
+L'application et le manuel suivent un même parcours : comprendre le
+modèle, simuler des données binaires, estimer et interpréter les
+paramètres, passer du prédicteur linéaire aux probabilités, puis étudier
+la classification, la courbe ROC et le choix du seuil.
+
+Le modèle utilisé est volontairement limité à deux prédicteurs
+quantitatifs additifs. Cette structure permet de mettre l'accent sur les
+principes essentiels et leur interprétation plutôt que sur la complexité
+de modèles plus généraux.
+
+## Organisation du manuel
+
+Le manuel est construit progressivement autour du parcours de
+**LogisticReg** :
+
+1.  comprendre la régression logistique;
+2.  simuler des données binaires;
+3.  estimer et interpréter le modèle;
+4.  passer du prédicteur linéaire à la probabilité;
+5.  passer de la probabilité à la classification;
+6.  comprendre la courbe ROC et choisir un seuil;
+7.  intégrer les résultats dans une interprétation d'ensemble.
+
+Les chapitres privilégient la compréhension et l'interprétation. Les
+développements mathématiques sont introduits lorsqu'ils permettent de
+mieux comprendre ce que fait le modèle ou de mieux interpréter les
+résultats.

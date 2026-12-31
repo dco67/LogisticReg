@@ -1,0 +1,582 @@
+---
+title: "Chapitre 8 --- Exemple complet : dépistage d'un cancer"
+---
+
+# Exemple complet : dépistage d'un cancer
+
+Ce chapitre reprend l'ensemble du parcours de **LogisticReg** dans un
+seul exemple. Le contexte est volontairement concret : on cherche à
+utiliser deux indicateurs quantitatifs pour repérer des personnes qui
+pourraient présenter un cancer et qui devraient faire l'objet d'examens
+supplémentaires.
+
+L'exemple est **entièrement fictif et pédagogique**. Les paramètres, les
+marqueurs et les performances présentés ici ne correspondent à aucun
+test clinique réel. L'objectif est d'apprendre à interpréter une
+régression logistique et les conséquences d'un choix de seuil, non de
+proposer une procédure diagnostique.
+
+## Le problème étudié
+
+Supposons qu'un programme de dépistage recueille deux mesures
+standardisées :
+
+-   $x_1$ : un indice biologique;
+-   $x_2$ : un indice provenant d'un examen d'imagerie.
+
+La variable réponse est
+
+$$
+Y=
+\begin{cases}
+1 & \text{cancer présent} \\
+0 & \text{cancer absent}
+\end{cases}
+$$
+
+Le but du modèle n'est pas de poser un diagnostic définitif. Il est
+d'estimer, à partir de $x_1$ et $x_2$, une probabilité de cancer pouvant
+servir à déterminer quelles personnes devraient être orientées vers une
+investigation complémentaire.
+
+Cette distinction est importante. Une probabilité élevée produite par le
+modèle n'est pas un diagnostic, et une classification positive n'est pas
+une confirmation de maladie.
+
+## Reproduire le scénario dans LogisticReg
+
+Le scénario peut être simulé directement dans l'application avec les
+paramètres suivants :
+
+  Paramètre                       Valeur
+  ----------------------------- --------
+  Taille de l'échantillon $n$       1000
+  $\beta_0$                         -2,0
+  $\beta_1$                          1,2
+  $\beta_2$                          0,9
+
+Le modèle générateur est donc
+
+$$
+\operatorname{logit}(p)
+=
+-2,0+1,2x_1+0,9x_2
+$$
+
+Les deux coefficients positifs signifient que des valeurs plus élevées
+des deux indicateurs sont associées à une probabilité plus grande de
+cancer.
+
+Après avoir entré ces valeurs dans le panneau de contrôle, cliquez sur
+**Générer**.
+
+::: callout-note
+L'application génère un nouvel échantillon aléatoire à chaque clic. Vos
+résultats ne seront donc pas exactement identiques à ceux du présent
+chapitre. C'est voulu : les différences illustrent la variabilité
+d'échantillonnage. Avec $n=1000$, les grandes tendances devraient
+toutefois être semblables.
+:::
+
+Pour construire l'exemple numérique présenté ci-dessous, un échantillon
+de référence de 1000 observations a été généré à partir de ces mêmes
+paramètres. Dans cet échantillon, 191 personnes sur 1000 présentent
+$Y=1$, soit une proportion observée de 19,1 %.
+
+## Première lecture des données
+
+Dans l'onglet **Données**, les distributions de $x_1$ et de $x_2$
+peuvent être comparées selon que $Y=0$ ou $Y=1$.
+
+Puisque $\beta_1$ et $\beta_2$ sont positifs, on s'attend généralement à
+observer des valeurs plus élevées des deux indices chez les personnes
+pour lesquelles $Y=1$. Il ne faut cependant pas s'attendre à une
+séparation nette des deux groupes.
+
+Le cancer reste une réponse probabiliste dans ce scénario. Des personnes
+sans cancer peuvent présenter des valeurs relativement élevées sur les
+indices, tandis que certaines personnes avec cancer peuvent avoir des
+valeurs plus faibles. Le chevauchement observé dans les graphiques n'est
+donc pas une anomalie : il fait partie du problème de classification.
+
+Cette observation prépare déjà la suite. Si les groupes se chevauchent,
+aucun seuil ne pourra éliminer simultanément tous les faux positifs et
+tous les faux négatifs.
+
+## Estimer le modèle
+
+Dans l'échantillon de référence, le modèle estimé est approximativement
+
+$$
+\operatorname{logit}(\hat p)
+=
+-1,949
++
+1,073x_1
++
+1,015x_2
+$$
+
+Les paramètres qui ont généré les données étaient respectivement -2,0,
+1,2 et 0,9. Les estimations ne leur sont pas exactement égales, ce qui
+est normal : elles proviennent d'un échantillon particulier.
+
+Le tableau suivant résume les résultats principaux.
+
+  Paramètre     Estimation   Erreur-type   Rapport de cotes
+  ----------- ------------ ------------- ------------------
+  Constante         -1,949         0,116              0,142
+  $x_1$              1,073         0,111              2,923
+  $x_2$              1,015         0,106              2,758
+
+Les deux prédicteurs sont clairement associés à la probabilité de $Y=1$
+dans cet échantillon. Mais l'intérêt principal n'est pas seulement de
+constater que les coefficients sont différents de 0. Il faut surtout
+interpréter leur taille.
+
+## Interpréter $x_1$
+
+Le coefficient estimé de $x_1$ vaut environ
+
+$$
+b_1=1,073
+$$
+
+Son rapport de cotes est
+
+$$
+OR=e^{1,073}\approx2,92
+$$
+
+À valeur constante de $x_2$, une augmentation d'une unité de l'indice
+biologique est donc associée à une multiplication d'environ 2,92 des
+cotes de cancer.
+
+On pourrait aussi dire que les cotes sont environ
+
+$$
+(2,92-1)\times100\approx192\%
+$$
+
+plus élevées.
+
+Il serait incorrect de conclure que la probabilité de cancer augmente de
+192 %. Le coefficient agit sur les cotes, et son effet sur la
+probabilité dépend de la position initiale de la personne sur la courbe
+logistique.
+
+## Interpréter $x_2$
+
+Pour $x_2$,
+
+$$
+b_2\approx1,015
+$$
+
+et
+
+$$
+OR=e^{1,015}\approx2,76
+$$
+
+À valeur constante de $x_1$, une augmentation d'une unité de l'indice
+d'imagerie multiplie donc les cotes de cancer par environ 2,76.
+
+Les deux indicateurs contribuent ainsi de façon importante au modèle,
+mais chacun est interprété **toutes choses égales par ailleurs**.
+
+## De l'équation à une probabilité individuelle
+
+Considérons maintenant une personne fictive pour laquelle
+
+$$
+x_1=1,0
+\qquad\text{et}\qquad
+x_2=0,5
+$$
+
+Avec le modèle estimé,
+
+$$
+\hat\eta
+=
+-1,949
++
+1,073(1,0)
++
+1,015(0,5)
+$$
+
+ce qui donne environ
+
+$$
+\hat\eta=-0,369
+$$
+
+La probabilité estimée est alors
+
+$$
+\hat p
+=
+\frac{1}{1+e^{-(-0,369)}}
+\approx0,409
+$$
+
+Le modèle attribue donc à cette personne une probabilité d'environ 41 %
+de présenter $Y=1$.
+
+Cette valeur ne constitue pas encore une classification. Si le seuil est
+fixé à 0,50, cette personne sera classée négative. Avec un seuil de
+0,20, elle sera classée positive. **La probabilité reste identique;
+seule la décision change.**
+
+C'est précisément la distinction que permet d'explorer l'onglet ROC.
+
+## Un seuil de 0,50 : intuitif, mais peu sensible
+
+Commençons par le seuil conventionnel de 0,50.
+
+Dans l'échantillon de référence, la matrice de confusion est :
+
+                     Cancer absent   Cancer présent
+  ---------------- --------------- ----------------
+  Classé négatif               776              132
+  Classé positif                33               59
+
+On obtient donc :
+
+$$
+VN=776,\quad FP=33,\quad FN=132,\quad VP=59
+$$
+
+La sensibilité vaut seulement
+
+$$
+\frac{59}{59+132}
+\approx0,309
+$$
+
+alors que la spécificité vaut
+
+$$
+\frac{776}{776+33}
+\approx0,959
+$$
+
+Le seuil de 0,50 est donc très conservateur dans ce scénario. Il classe
+rarement une personne positive à tort, mais il manque une grande
+proportion des cancers réellement présents.
+
+Pour un contexte de dépistage, cette situation mérite d'être questionnée
+: 132 des 191 cancers présents dans l'échantillon ne seraient pas
+signalés.
+
+## Pourquoi l'exactitude peut tromper
+
+À ce même seuil, l'exactitude globale est de
+
+$$
+\frac{776+59}{1000}=0,835
+$$
+
+soit 83,5 %.
+
+Ce chiffre semble excellent si on le regarde seul. Pourtant, la
+sensibilité n'est que de 30,9 %.
+
+La raison est simple : les personnes sans cancer sont beaucoup plus
+nombreuses que les personnes avec cancer. Une classification très
+efficace des négatifs suffit donc à produire une exactitude globale
+élevée.
+
+Cet exemple montre pourquoi l'exactitude ne doit jamais être interprétée
+isolément lorsqu'une classe est moins fréquente que l'autre.
+
+## Le pouvoir discriminant du modèle
+
+Avant de choisir un autre seuil, il est préférable d'examiner la
+capacité générale du modèle à ordonner les observations positives et
+négatives.
+
+Dans l'échantillon de référence,
+
+$$
+AUC\approx0,818
+$$
+
+Cette valeur indique une **bonne discrimination**. Une personne avec
+cancer choisie au hasard reçoit généralement une probabilité estimée
+plus élevée qu'une personne sans cancer choisie au hasard.
+
+Cette conclusion est très différente de celle que l'on aurait pu tirer
+de la sensibilité au seuil 0,50.
+
+Le modèle possède donc un pouvoir discriminant utile, mais le seuil de
+0,50 exploite mal ce pouvoir si l'objectif est de détecter un maximum de
+cancers.
+
+## Le seuil choisi par le critère de Youden
+
+Dans cet échantillon, le critère de Youden propose un seuil d'environ
+
+$$
+c=0,136
+$$
+
+La matrice de confusion devient alors :
+
+                     Cancer absent   Cancer présent
+  ---------------- --------------- ----------------
+  Classé négatif               504               26
+  Classé positif               305              165
+
+La sensibilité vaut maintenant environ
+
+$$
+0,864
+$$
+
+et la spécificité
+
+$$
+0,623
+$$
+
+Le changement est spectaculaire.
+
+Par rapport au seuil de 0,50, on passe de 59 à 165 cancers correctement
+détectés. Le nombre de faux négatifs chute de 132 à 26.
+
+Mais ce gain a un coût : les faux positifs passent de 33 à 305.
+
+Le seuil de Youden réalise donc un compromis beaucoup plus favorable à
+la détection, mais il conduit aussi beaucoup plus de personnes sans
+cancer vers des examens supplémentaires.
+
+## Le critère du coin supérieur gauche
+
+Le critère de distance au coin supérieur gauche propose ici un seuil
+d'environ
+
+$$
+c=0,198
+$$
+
+Les résultats correspondants sont :
+
+                     Cancer absent   Cancer présent
+  ---------------- --------------- ----------------
+  Classé négatif               610               52
+  Classé positif               199              139
+
+La sensibilité est d'environ
+
+$$
+0,728
+$$
+
+et la spécificité
+
+$$
+0,754
+$$
+
+Ce seuil est plus élevé que celui de Youden dans cet échantillon. Il
+sacrifie une partie de la sensibilité afin de réduire le nombre de faux
+positifs.
+
+Les deux critères ne désignent donc pas exactement la même décision,
+même s'ils utilisent la même courbe ROC.
+
+## Comparer trois décisions
+
+Le tableau suivant résume les trois seuils.
+
+  Seuil     Sensibilité   Spécificité   Faux positifs   Faux négatifs
+  ------- ------------- ------------- --------------- ---------------
+  0,500           0,309         0,959              33             132
+  0,198           0,728         0,754             199              52
+  0,136           0,864         0,623             305              26
+
+Aucun de ces seuils ne peut être déclaré meilleur sans préciser
+l'objectif du dépistage.
+
+Le seuil de 0,50 minimise fortement les faux positifs, mais manque
+beaucoup de cancers.
+
+Le seuil proche de 0,20 offre un compromis plus équilibré.
+
+Le seuil de Youden détecte davantage de cancers, mais produit beaucoup
+plus de fausses alertes.
+
+## Et si l'on privilégie encore davantage la sensibilité?
+
+Dans un programme de dépistage, on pourrait décider que manquer un
+cancer est suffisamment grave pour accepter une forte augmentation des
+faux positifs.
+
+Avec un seuil de 0,10 dans l'échantillon de référence, on obtient
+environ :
+
+$$
+\text{Sensibilité}=0,901
+$$
+
+et
+
+$$
+\text{Spécificité}=0,508
+$$
+
+La matrice correspondante contient 172 vrais positifs et seulement 19
+faux négatifs, mais 398 faux positifs.
+
+Par rapport au seuil de 0,50, ce choix permet donc de détecter
+
+$$
+172-59=113
+$$
+
+cancers supplémentaires, au prix de
+
+$$
+398-33=365
+$$
+
+faux positifs supplémentaires.
+
+Cette comparaison rend le problème du seuil très concret. Une décision
+de dépistage ne peut pas être fondée uniquement sur l'idée de «
+maximiser l'exactitude ». Il faut décider quel compromis entre cas
+manqués et investigations inutiles est acceptable.
+
+## Sensibilité, VPP et rareté de l'événement
+
+Le scénario illustre également le rôle de la prévalence.
+
+Au seuil de Youden, la sensibilité est élevée, environ 86,4 %, mais la
+VPP n'est que d'environ 35,1 %. Autrement dit, parmi les personnes
+classées positives, un peu plus du tiers présentent effectivement le
+cancer dans cet échantillon.
+
+Cela ne signifie pas nécessairement que le modèle est mauvais.
+L'événement est relativement peu fréquent : environ 19 % des
+observations présentent $Y=1$. Les personnes sans cancer sont donc
+nombreuses, et même un taux modéré de faux positifs peut produire un
+grand nombre de classifications positives erronées.
+
+À l'inverse, la VPN au seuil de Youden est très élevée, environ 95,1 %.
+Une classification négative est donc généralement rassurante dans ce
+scénario.
+
+La VPP et la VPN dépendent ainsi non seulement de la qualité
+discriminante du modèle, mais également de la fréquence de l'événement
+dans la population où il est utilisé.
+
+## Ce que l'AUC ne décide pas
+
+L'AUC de 0,818 reste exactement la même que l'on choisisse un seuil de
+0,50, de 0,20 ou de 0,10.
+
+C'est une propriété essentielle.
+
+L'AUC décrit le pouvoir discriminant du **modèle**. Les matrices de
+confusion décrivent les conséquences d'une **décision de seuil**.
+
+Un modèle peut donc avoir une bonne AUC tout en présentant une
+sensibilité médiocre si le seuil choisi est mal adapté à l'objectif.
+
+## Une interprétation complète de l'exemple
+
+Une synthèse raisonnable pourrait être formulée ainsi.
+
+Les deux indicateurs sont positivement associés à la probabilité de
+cancer. Dans l'échantillon de référence, une augmentation d'une unité de
+l'indice biologique multiplie les cotes de cancer par environ 2,92 à
+valeur constante de l'indice d'imagerie, tandis qu'une augmentation
+d'une unité de l'indice d'imagerie multiplie ces cotes par environ 2,76
+à valeur constante de l'indice biologique.
+
+Le modèle présente une bonne capacité de discrimination, avec une AUC
+d'environ 0,82. Cette performance globale ne détermine toutefois pas le
+seuil à utiliser pour le dépistage.
+
+Avec un seuil de 0,50, la spécificité est très élevée, mais la
+sensibilité est insuffisante pour un objectif où les faux négatifs sont
+particulièrement préoccupants. Des seuils plus faibles améliorent
+fortement la détection des cancers, au prix d'une augmentation des faux
+positifs.
+
+Le choix final doit donc être fondé sur les conséquences respectives
+d'un cancer manqué et d'une investigation supplémentaire inutile. Les
+critères statistiques comme Youden ou la distance au coin supérieur
+gauche fournissent des points de référence utiles, mais ils ne
+remplacent pas cette décision substantielle.
+
+## Refaire l'exercice dans l'application
+
+L'intérêt principal de cet exemple est qu'il peut être exploré
+directement dans **LogisticReg**.
+
+Entrez de nouveau :
+
+$$
+n=1000,\qquad
+\beta_0=-2,0,\qquad
+\beta_1=1,2,\qquad
+\beta_2=0,9
+$$
+
+puis cliquez plusieurs fois sur **Générer**.
+
+À chaque simulation, examinez successivement :
+
+1.  la proportion de réponses $Y=1$;
+2.  les coefficients estimés et les rapports de cotes;
+3.  la courbe logistique;
+4.  l'AUC;
+5.  le seuil proposé par Youden;
+6.  le seuil proposé par le coin supérieur gauche;
+7.  la matrice de confusion;
+8.  l'effet d'un déplacement du seuil vers 0,10 ou 0,50.
+
+Les résultats numériques changeront d'un échantillon à l'autre, mais le
+raisonnement devrait demeurer le même.
+
+Cette répétition est particulièrement pédagogique : elle montre que les
+statistiques observées sont variables, tandis que les principes
+d'interprétation restent stables.
+
+## Ce que cet exemple ajoute au parcours
+
+Le scénario de dépistage permet de relier toutes les parties de
+**LogisticReg** dans un même problème.
+
+Les coefficients décrivent comment les deux indicateurs sont associés au
+risque. Les rapports de cotes rendent ces associations interprétables.
+Le modèle transforme ensuite les caractéristiques individuelles en
+probabilités. L'AUC évalue la capacité de ces probabilités à ordonner
+les personnes selon leur statut. Enfin, le seuil transforme les
+probabilités en décisions et détermine directement le nombre de faux
+positifs et de faux négatifs.
+
+Le parcours complet est donc :
+
+$$
+\text{marqueurs}
+\rightarrow
+\text{modèle}
+\rightarrow
+\text{probabilité}
+\rightarrow
+\text{discrimination}
+\rightarrow
+\text{seuil}
+\rightarrow
+\text{décision}
+$$
+
+Dans un contexte réel, chacune de ces étapes devrait être accompagnée
+d'une validation méthodologique et clinique beaucoup plus approfondie.
+Dans ce manuel, le scénario sert uniquement à rendre visible la logique
+statistique qui relie ces étapes.

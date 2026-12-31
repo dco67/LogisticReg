@@ -1,0 +1,234 @@
+
+# Simuler des données binaires
+
+La simulation permet d'observer le fonctionnement d'un modèle logistique
+dans une situation où les paramètres de population sont connus. Dans
+**LogisticReg**, l'utilisateur choisit la taille de l'échantillon ainsi
+que les valeurs de $\beta_0$, $\beta_1$ et $\beta_2$, puis l'application
+génère les prédicteurs, calcule pour chaque observation une probabilité
+de $Y=1$ et produit finalement une réponse binaire.
+
+Cette démarche est particulièrement utile pour l'apprentissage. Dans une
+analyse réelle, les paramètres qui ont produit les données sont inconnus
+et doivent être estimés. Avec des données simulées, on connaît au
+contraire le mécanisme générateur. On peut donc distinguer clairement
+les **paramètres de population**, fixés avant la simulation, des
+**estimations** obtenues ensuite à partir de l'échantillon.
+
+## Le modèle générateur
+
+Pour chaque observation, l'application utilise le modèle
+
+$$
+\eta=\beta_0+\beta_1x_1+\beta_2x_2
+$$
+
+puis transforme le prédicteur linéaire $\eta$ en une probabilité :
+
+$$
+p(Y=1)=\frac{1}{1+e^{-\eta}}
+$$
+
+La probabilité n'est toutefois pas encore la réponse observée. Elle
+indique seulement la probabilité que l'observation prenne la valeur 1.
+Une dernière étape aléatoire est nécessaire pour produire $Y$.
+
+Ainsi, deux observations ayant exactement la même probabilité estimée ne
+sont pas obligées d'avoir la même réponse. Si leur probabilité vaut
+0,70, chacune a 70 % de chances de prendre la valeur 1 et 30 % de
+chances de prendre la valeur 0. Cette composante aléatoire est
+essentielle : la régression logistique décrit des **probabilités**, non
+des résultats individuels déterministes.
+
+## Le rôle de la constante $\beta_0$
+
+La constante $\beta_0$ détermine le niveau de départ du prédicteur
+linéaire lorsque $x_1=0$ et $x_2=0$ :
+
+$$
+\eta=\beta_0
+$$
+
+La probabilité correspondante est alors
+
+$$
+p(Y=1)=\frac{1}{1+e^{-\beta_0}}
+$$
+
+Si $\beta_0=0$, cette probabilité vaut 0,50. Une constante positive
+produit, toutes choses égales par ailleurs, une probabilité de départ
+supérieure à 0,50; une constante négative produit une probabilité
+inférieure à 0,50.
+
+Cette interprétation doit toutefois être utilisée avec discernement. La
+valeur $x_1=x_2=0$ n'est pas toujours substantiellement intéressante.
+Dans une application réelle, elle peut même se situer à l'extérieur de
+la plage habituelle des prédicteurs. La constante demeure nécessaire au
+modèle, mais son interprétation substantielle dépend donc de l'échelle
+des variables.
+
+## Le rôle de $\beta_1$ et $\beta_2$
+
+Les coefficients $\beta_1$ et $\beta_2$ déterminent comment le logit
+varie avec les prédicteurs. Si $\beta_1$ est positif, une augmentation
+de $x_1$ augmente $\eta$ lorsque $x_2$ est maintenu constant. La
+probabilité de $Y=1$ tend alors à augmenter. Si $\beta_1$ est négatif,
+elle tend à diminuer. Le même raisonnement s'applique à $\beta_2$.
+
+Il faut cependant éviter d'interpréter un coefficient logistique comme
+un changement direct de probabilité. Une augmentation d'une unité de
+$x_1$ ajoute $\beta_1$ au **logit**, et non à $p(Y=1)$. La
+transformation logistique étant non linéaire, un même changement du
+logit n'entraîne pas le même changement de probabilité partout sur la
+courbe.
+
+Par exemple, une modification du prédicteur linéaire peut produire un
+changement appréciable de probabilité lorsque celle-ci se situe près de
+0,50, mais un changement beaucoup plus faible lorsqu'elle est déjà très
+proche de 0 ou de 1. C'est une des raisons pour lesquelles
+l'interprétation des coefficients à l'aide des rapports de cotes sera
+utile au chapitre suivant.
+
+## Plusieurs combinaisons de prédicteurs, une seule probabilité
+
+Avec deux prédicteurs, la probabilité dépend simultanément de $x_1$ et
+de $x_2$. Deux observations peuvent donc avoir des valeurs différentes
+sur chacun des prédicteurs tout en obtenant des valeurs semblables de
+$\eta$ et, par conséquent, des probabilités semblables.
+
+C'est ce que résume la chaîne suivante :
+
+$$
+(x_1,x_2)
+\longrightarrow
+\eta
+\longrightarrow
+p(Y=1)
+$$
+
+La courbe logistique de l'application représente $p(Y=1)$ en fonction de
+$\eta$. Elle ne montre donc pas séparément deux courbes, une pour $x_1$
+et une pour $x_2$. Les deux prédicteurs ont déjà été combinés dans
+$\eta$. Cette représentation permet de voir clairement la transformation
+logistique tout en conservant un modèle à plusieurs prédicteurs.
+
+## Générer une réponse 0 ou 1
+
+Une fois la probabilité calculée, la réponse est générée selon une
+distribution de Bernoulli :
+
+$$
+Y\sim\operatorname{Bernoulli}(p)
+$$
+
+Cela signifie que
+
+$$
+P(Y=1)=p
+$$
+
+et
+
+$$
+P(Y=0)=1-p
+$$
+
+Cette étape explique pourquoi les observations ne se disposent pas
+parfaitement selon leur probabilité. Une observation ayant une
+probabilité élevée peut tout de même produire $Y=0$, et une observation
+ayant une faible probabilité peut produire $Y=1$. Ces cas ne constituent
+pas nécessairement des erreurs du modèle : ils font partie de la
+variabilité inhérente à une réponse probabiliste.
+
+Cette idée deviendra particulièrement importante lorsque nous aborderons
+la classification. Même un modèle correctement spécifié ne produit pas
+nécessairement une séparation parfaite entre les observations 0 et 1.
+
+## Ce que change la taille de l'échantillon
+
+La taille de l'échantillon ne modifie pas les paramètres de population
+choisis dans l'application. Elle modifie plutôt la quantité
+d'information disponible pour les estimer.
+
+Avec un petit échantillon, les proportions observées et les coefficients
+estimés peuvent varier sensiblement d'une simulation à l'autre. Les
+erreurs-types sont généralement plus grandes et les estimations peuvent
+s'éloigner davantage des paramètres qui ont généré les données. Avec un
+échantillon plus grand, les estimations tendent à devenir plus stables
+et plus précises.
+
+Il ne faut toutefois pas s'attendre à retrouver exactement les valeurs
+de $\beta_0$, $\beta_1$ et $\beta_2$ utilisées pour générer les données,
+même avec un échantillon relativement grand. L'écart entre un paramètre
+et son estimation fait partie de la variabilité d'échantillonnage.
+
+La simulation permet précisément d'observer cette distinction. Les
+valeurs inscrites dans les contrôles de l'application décrivent la
+population théorique; le tableau d'estimation décrit ce que
+l'échantillon particulier permet d'en apprendre.
+
+## Lire les données simulées
+
+L'onglet **Données** présente les réponses observées ainsi que les
+valeurs de $x_1$ et $x_2$. Les graphiques permettent de comparer la
+distribution de chaque prédicteur selon la réponse observée $Y=0$ ou
+$Y=1$.
+
+Lorsque le coefficient associé à un prédicteur est substantiel, les
+distributions des deux groupes peuvent montrer un certain décalage. Il
+ne faut cependant pas rechercher une séparation parfaite. Les
+distributions peuvent se chevaucher fortement même lorsque le prédicteur
+contribue réellement au modèle, car la réponse reste probabiliste et
+dépend simultanément des deux prédicteurs.
+
+Cette observation est importante pour la suite : une association
+statistique entre un prédicteur et la réponse n'implique pas que ce
+prédicteur permette, à lui seul, de classer parfaitement les
+observations.
+
+## Paramètres de population et estimations
+
+La simulation met en évidence deux niveaux qu'il faut constamment
+distinguer.
+
+Les paramètres $\beta_0$, $\beta_1$ et $\beta_2$ choisis avant la
+génération des données appartiennent au **modèle de population**. Ils
+déterminent le mécanisme probabiliste utilisé pour produire les
+observations.
+
+Après la simulation, la régression logistique est ajustée à
+l'échantillon et produit des coefficients estimés, que l'on peut noter
+$b_0$, $b_1$ et $b_2$. Ces estimations ne sont généralement pas
+identiques aux paramètres de population :
+
+$$
+b_j \neq \beta_j
+$$
+
+dans un échantillon particulier.
+
+L'objectif de l'inférence statistique est précisément d'utiliser les
+informations contenues dans l'échantillon pour apprendre quelque chose
+sur les paramètres inconnus de la population. Dans l'application, nous
+avons le privilège pédagogique de connaître ces paramètres, puisque nous
+les avons nous-mêmes fixés.
+
+## Une expérience utile avec l'application
+
+Pour comprendre la simulation, il est utile de conserver les mêmes
+valeurs de $\beta_0$, $\beta_1$ et $\beta_2$ et de générer plusieurs
+échantillons successifs. Les données observées, les coefficients estimés
+et les mesures de performance changeront, même si le modèle générateur
+reste exactement le même.
+
+On peut ensuite augmenter la taille de l'échantillon et répéter
+l'exercice. Les résultats ne deviennent pas identiques d'un échantillon
+à l'autre, mais leur variabilité tend à diminuer.
+
+Cette expérience simple permet de distinguer trois éléments qui seront
+utilisés tout au long du manuel : le **modèle de population**,
+l'**échantillon aléatoire** produit par ce modèle et le **modèle
+estimé** à partir de cet échantillon.
+
+Le chapitre suivant portera précisément sur ce troisième niveau :
+l'estimation des coefficients et, surtout, leur interprétation.

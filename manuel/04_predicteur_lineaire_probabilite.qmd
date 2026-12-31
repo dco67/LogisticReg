@@ -1,0 +1,339 @@
+
+
+# Du prédicteur linéaire à la probabilité
+
+Une fois les coefficients estimés, la régression logistique peut
+produire une probabilité pour chaque observation. Cette étape constitue
+le lien entre le modèle statistique et les prédictions présentées dans
+**LogisticReg**.
+
+Pour une observation donnée, les valeurs de $x_1$ et $x_2$ sont d'abord
+combinées avec les coefficients estimés afin de calculer le **prédicteur
+linéaire**. Celui-ci est ensuite transformé en une probabilité comprise
+entre 0 et 1.
+
+Le passage s'effectue donc en deux étapes :
+
+$$
+(x_1,x_2)
+\longrightarrow
+\hat{\eta}
+\longrightarrow
+\hat{p}(Y=1)
+$$
+
+Comprendre cette transformation permet de mieux interpréter à la fois
+l'équation du modèle, la courbe logistique et le tableau des prédictions
+de l'application.
+
+## Calculer le prédicteur linéaire
+
+Pour le modèle estimé,
+
+$$
+\hat{\eta}
+=
+b_0+b_1x_1+b_2x_2
+$$
+
+Chaque observation possède ses propres valeurs de $x_1$ et de $x_2$.
+Elle possède donc également sa propre valeur de $\hat{\eta}$.
+
+Supposons, par exemple, que le modèle estimé soit
+
+$$
+\hat{\eta}
+=
+-0,40+0,80x_1-0,50x_2
+$$
+
+et qu'une observation ait
+
+$$
+x_1=1,20
+\qquad\text{et}\qquad
+x_2=-0,40
+$$
+
+Son prédicteur linéaire vaut alors
+
+$$
+\hat{\eta}
+=
+-0,40
++
+0,80(1,20)
+-
+0,50(-0,40)
+=
+0,76
+$$
+
+Cette valeur n'est pas encore une probabilité. Elle se situe sur
+l'échelle du logit et peut, en principe, prendre n'importe quelle valeur
+réelle.
+
+## Transformer $\hat{\eta}$ en probabilité
+
+La transformation logistique convertit le prédicteur linéaire en une
+probabilité :
+
+$$
+\hat{p}
+=
+\frac{1}{1+e^{-\hat{\eta}}}
+$$
+
+Pour l'exemple précédent,
+
+$$
+\hat{p}
+=
+\frac{1}{1+e^{-0,76}}
+\approx
+0,681
+$$
+
+Le modèle attribue donc à cette observation une probabilité estimée
+d'environ 0,68 de présenter $Y=1$.
+
+Cette probabilité constitue une prédiction du modèle, mais elle ne dit
+pas que l'observation prendra nécessairement la valeur 1. Elle exprime
+plutôt ce que le modèle estime à partir de ses valeurs de $x_1$ et de
+$x_2$.
+
+## Pourquoi la courbe a-t-elle une forme en S?
+
+La relation entre $\eta$ et $p$ n'est pas linéaire. La transformation
+
+$$
+p
+=
+\frac{1}{1+e^{-\eta}}
+$$
+
+produit une courbe en S.
+
+Lorsque $\eta$ est très négatif, la probabilité est proche de 0. Lorsque
+$\eta$ est très positif, elle est proche de 1. Lorsque $\eta=0$,
+
+$$
+p=\frac{1}{2}=0,50
+$$
+
+La transformation est particulièrement sensible aux changements de
+$\eta$ dans la région centrale de la courbe. Aux extrémités, en
+revanche, des changements du prédicteur linéaire produisent des
+changements de probabilité de plus en plus faibles.
+
+C'est pourquoi un coefficient logistique constant ne correspond pas à un
+changement constant de probabilité. L'effet d'une variation de $x_1$ ou
+de $x_2$ sur la probabilité dépend de la position initiale de
+l'observation sur la courbe.
+
+## Une même variation du logit, des variations différentes de probabilité
+
+Prenons une augmentation de 1 du prédicteur linéaire.
+
+Si $\eta$ passe de 0 à 1, la probabilité passe de
+
+$$
+0,50
+$$
+
+à environ
+
+$$
+0,731
+$$
+
+soit une augmentation d'environ 0,23.
+
+Mais si $\eta$ passe de 3 à 4, la probabilité passe d'environ
+
+$$
+0,953
+$$
+
+à
+
+$$
+0,982
+$$
+
+soit une augmentation d'environ 0,03 seulement.
+
+Le changement du logit est pourtant identique dans les deux cas. Cette
+propriété explique pourquoi il serait incorrect d'interpréter
+directement un coefficient $b$ comme une augmentation fixe de la
+probabilité.
+
+## Le rôle conjoint de $x_1$ et $x_2$
+
+Dans le modèle utilisé par **LogisticReg**, la probabilité dépend
+simultanément des deux prédicteurs :
+
+$$
+\hat{p}(Y=1)
+=
+\frac{1}
+{1+e^{-(b_0+b_1x_1+b_2x_2)}}
+$$
+
+Une valeur élevée de $x_1$ peut augmenter la probabilité tandis qu'une
+valeur élevée de $x_2$ peut la diminuer si leurs coefficients ont des
+signes opposés. Ce qui détermine finalement la probabilité est leur
+contribution combinée à $\hat{\eta}$.
+
+Deux observations très différentes sur $x_1$ et $x_2$ peuvent ainsi
+obtenir une valeur semblable de $\hat{\eta}$ si les contributions des
+deux prédicteurs se compensent. Elles auront alors également des
+probabilités estimées semblables.
+
+La courbe logistique de l'application représente cette situation de
+manière compacte : chaque observation est placée selon sa valeur de
+$\hat{\eta}$, qui résume l'information des deux prédicteurs pour le
+modèle ajusté.
+
+## Lire la courbe logistique ajustée
+
+Dans l'onglet **Analyse**, la courbe logistique est présentée à côté de
+l'équation du modèle estimé. Ces deux éléments décrivent le même modèle
+sous deux formes complémentaires.
+
+L'équation montre comment $x_1$ et $x_2$ sont combinés pour produire
+$\hat{\eta}$. La courbe montre ensuite comment cette valeur est
+transformée en $\hat{p}(Y=1)$.
+
+Les réponses observées 0 et 1 sont également représentées sur le
+graphique. Elles sont légèrement dispersées verticalement pour faciliter
+leur lecture. Elles ne doivent pas être confondues avec les probabilités
+estimées : les réponses sont binaires, tandis que les probabilités
+peuvent prendre toutes les valeurs entre 0 et 1.
+
+La présence simultanée des réponses observées et de la courbe rappelle
+une caractéristique fondamentale du modèle : même lorsqu'une probabilité
+estimée est élevée, une réponse 0 reste possible; inversement, une
+réponse 1 peut être observée pour une probabilité relativement faible.
+
+## Les probabilités individuelles
+
+Le sous-onglet **Prédictions** permet d'examiner le résultat du modèle
+observation par observation. Pour chacune, on retrouve notamment la
+réponse observée, les valeurs de $x_1$ et $x_2$, le prédicteur linéaire
+$\hat{\eta}$ et la probabilité estimée $\hat{p}(Y=1)$.
+
+Ce tableau permet de suivre concrètement le calcul :
+
+$$
+x_1,x_2
+\longrightarrow
+\hat{\eta}
+\longrightarrow
+\hat{p}(Y=1)
+$$
+
+Une valeur positive de $\hat{\eta}$ correspond à une probabilité
+supérieure à 0,50; une valeur négative correspond à une probabilité
+inférieure à 0,50. Plus $\hat{\eta}$ est grand, plus la probabilité se
+rapproche de 1; plus il est négatif, plus elle se rapproche de 0.
+
+Cette correspondance est exacte parce que la transformation logistique
+est monotone : l'ordre des observations selon $\hat{\eta}$ est le même
+que leur ordre selon $\hat{p}$.
+
+## Que signifie une « bonne » probabilité prédite?
+
+Il serait tentant de considérer une probabilité comme bonne lorsqu'elle
+est proche de la réponse observée : près de 1 lorsque $Y=1$ et près de 0
+lorsque $Y=0$. Cette intuition est utile, mais elle doit être maniée
+avec prudence.
+
+Une probabilité de 0,70 attribuée à une observation qui présente
+finalement $Y=0$ n'est pas nécessairement une mauvaise prédiction. Le
+modèle indiquait justement qu'une réponse 0 conservait une probabilité
+de 0,30. Avec un phénomène probabiliste, certains résultats moins
+probables doivent se produire.
+
+La qualité d'un modèle ne peut donc pas être évaluée correctement à
+partir d'une seule observation. Il faut examiner son comportement sur
+l'ensemble des données, puis distinguer plusieurs questions : qualité
+des estimations, capacité à ordonner les observations selon leur risque
+et qualité des classifications obtenues pour un seuil donné.
+
+## Les résidus dans une régression logistique
+
+Le tableau des prédictions de **LogisticReg** présente également les
+résidus associés aux observations. Comme dans d'autres modèles
+statistiques, un résidu exprime un écart entre ce qui a été observé et
+ce que le modèle prédit.
+
+Dans une régression logistique, la réponse ne varie toutefois qu'entre 0
+et 1. L'interprétation des résidus diffère donc de celle des résidus
+d'une régression linéaire, où l'écart entre une valeur observée et une
+valeur ajustée s'exprime directement sur l'échelle de la variable
+dépendante continue.
+
+Les résidus peuvent servir à repérer des observations que le modèle
+explique moins bien et jouent un rôle dans le diagnostic d'un modèle
+logistique. **LogisticReg** les présente afin de compléter les
+prédictions individuelles, mais l'application ne cherche pas à
+développer une analyse diagnostique complète. L'objectif principal
+demeure ici de comprendre le passage des prédicteurs aux probabilités.
+
+## Probabilité élevée ne signifie pas certitude
+
+Une probabilité estimée de 0,95 constitue une forte indication en faveur
+de $Y=1$, mais elle n'est pas une certitude. De même, une probabilité de
+0,05 ne rend pas $Y=1$ impossible.
+
+Cette distinction est particulièrement importante lorsqu'un modèle est
+utilisé pour prendre une décision. Le modèle produit une information
+probabiliste; la décision exige ensuite une règle supplémentaire.
+
+C'est précisément le rôle du **seuil de classification**.
+
+Si l'on choisit un seuil $c$, on peut définir la classe prédite par
+
+$$
+\hat{Y}
+=
+\begin{cases}
+1 & \text{si } \hat{p}\ge c \\
+0 & \text{si } \hat{p}<c
+\end{cases}
+$$
+
+Le seuil de 0,50 est intuitif, mais il n'est pas automatiquement le
+meilleur choix. Un seuil différent modifiera le nombre d'observations
+classées 1 ou 0 et, par conséquent, les types d'erreurs commises.
+
+## Deux niveaux de prédiction
+
+Il est donc utile de distinguer deux niveaux.
+
+Le premier est la **prédiction probabiliste** :
+
+$$
+\hat{p}(Y=1)
+$$
+
+Elle constitue le résultat direct du modèle logistique.
+
+Le second est la **prédiction de classe** :
+
+$$
+\hat{Y}\in\{0,1\}
+$$
+
+Elle résulte de l'application d'un seuil à la probabilité estimée.
+
+Cette distinction évite une confusion fréquente. La régression
+logistique n'est pas intrinsèquement un modèle qui « prédit 0 ou 1 ».
+Elle estime d'abord une probabilité. La classification est une décision
+ajoutée par la suite.
+
+Le prochain chapitre examinera précisément cette transition : comment
+passer des probabilités aux classifications, comment construire une
+matrice de confusion et comment interpréter les différentes mesures de
+qualité prédictive.

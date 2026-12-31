@@ -1,0 +1,471 @@
+
+
+# De la probabilité à la classification
+
+La régression logistique produit pour chaque observation une probabilité
+estimée $\hat{p}(Y=1)$. Cette probabilité constitue le résultat direct
+du modèle. Pour transformer cette information en une décision binaire,
+il faut toutefois ajouter une règle de classification.
+
+Cette étape marque un changement important dans le raisonnement.
+Jusqu'ici, nous cherchions à comprendre et à estimer une probabilité.
+Nous allons maintenant décider à partir de quelle probabilité une
+observation sera classée 1 plutôt que 0.
+
+Le passage peut être résumé ainsi :
+
+$$
+\hat{p}(Y=1)
+\longrightarrow
+\text{seuil}
+\longrightarrow
+\hat{Y}
+$$
+
+Le choix du seuil détermine les classifications obtenues et, par
+conséquent, les erreurs que le modèle commet.
+
+## Le seuil de classification
+
+Soit $c$ le seuil choisi. La règle de classification est
+
+$$
+\hat{Y}
+=
+\begin{cases}
+1 & \text{si } \hat{p}\ge c \\
+0 & \text{si } \hat{p}<c
+\end{cases}
+$$
+
+Avec un seuil de 0,50, une observation dont la probabilité estimée vaut
+0,72 est classée 1, tandis qu'une observation dont la probabilité vaut
+0,38 est classée 0.
+
+Le seuil de 0,50 est intuitif parce qu'il sépare les probabilités selon
+que $Y=1$ est estimé plus ou moins probable que $Y=0$. Il ne constitue
+cependant pas une règle universelle. Dans certains contextes, il peut
+être préférable d'utiliser un seuil plus faible ou plus élevé.
+
+Cette décision dépend notamment des conséquences respectives des faux
+positifs et des faux négatifs.
+
+## Comparer la classe prédite à la réponse observée
+
+Une fois les observations classées, on peut comparer la classe prédite
+$\hat{Y}$ à la réponse réellement observée $Y$.
+
+Quatre situations sont possibles :
+
+  Réponse observée   Classe prédite   Résultat
+  ------------------ ---------------- -------------------
+  $Y=1$              $\hat{Y}=1$      Vrai positif (VP)
+  $Y=0$              $\hat{Y}=0$      Vrai négatif (VN)
+  $Y=0$              $\hat{Y}=1$      Faux positif (FP)
+  $Y=1$              $\hat{Y}=0$      Faux négatif (FN)
+
+Les vrais positifs et les vrais négatifs sont des classifications
+correctes. Les faux positifs et les faux négatifs sont les deux formes
+possibles d'erreur de classification.
+
+La **matrice de confusion** rassemble ces quatre effectifs. Elle
+constitue le point de départ de la plupart des indices utilisés pour
+évaluer une classification binaire.
+
+## Les erreurs ne sont pas nécessairement équivalentes
+
+Un faux positif et un faux négatif sont tous deux des erreurs, mais
+leurs conséquences peuvent être très différentes.
+
+Supposons qu'un modèle serve à identifier des personnes qui devraient
+faire l'objet d'une évaluation supplémentaire. Un faux positif entraîne
+une évaluation inutile, tandis qu'un faux négatif laisse passer une
+personne qui aurait dû être examinée. Selon le contexte, le second type
+d'erreur peut être considéré comme beaucoup plus coûteux.
+
+Dans une autre situation, une classification positive pourrait
+déclencher une intervention coûteuse ou contraignante. Les faux positifs
+pourraient alors devenir particulièrement problématiques.
+
+Il n'existe donc pas de préférence générale pour l'un ou l'autre type
+d'erreur. Leur importance dépend du problème étudié et des conséquences
+des décisions prises.
+
+Cette idée explique pourquoi le choix du seuil ne peut pas reposer
+uniquement sur une convention statistique.
+
+## Sensibilité
+
+La **sensibilité** mesure la proportion des observations réellement
+positives qui sont correctement classées positives :
+
+$$
+\text{Sensibilité}
+=
+\frac{VP}{VP+FN}
+$$
+
+Le dénominateur contient toutes les observations pour lesquelles $Y=1$.
+La sensibilité répond donc à la question :
+
+> Parmi les observations réellement positives, quelle proportion le
+> modèle détecte-t-il?
+
+Une sensibilité élevée signifie peu de faux négatifs.
+
+Par exemple, une sensibilité de 0,90 indique que 90 % des observations
+positives sont correctement détectées et que 10 % sont manquées.
+
+La sensibilité est particulièrement importante lorsque manquer un cas
+positif entraîne des conséquences importantes.
+
+## Spécificité
+
+La **spécificité** mesure la proportion des observations réellement
+négatives qui sont correctement classées négatives :
+
+$$
+\text{Spécificité}
+=
+\frac{VN}{VN+FP}
+$$
+
+Elle répond à la question :
+
+> Parmi les observations réellement négatives, quelle proportion le
+> modèle reconnaît-il correctement?
+
+Une spécificité élevée signifie peu de faux positifs.
+
+Une spécificité de 0,85 signifie, par exemple, que 85 % des observations
+négatives sont correctement reconnues comme telles et que 15 % sont
+classées positives à tort.
+
+## Sensibilité et spécificité regardent la réalité observée
+
+La sensibilité et la spécificité commencent toutes deux par la **classe
+réelle**.
+
+Pour la sensibilité, on se place parmi les observations réellement
+positives :
+
+$$
+Y=1
+$$
+
+Pour la spécificité, on se place parmi les observations réellement
+négatives :
+
+$$
+Y=0
+$$
+
+Cette façon de raisonner aide à les distinguer des valeurs prédictives,
+qui partent au contraire de la **classification produite par le
+modèle**.
+
+## Valeur prédictive positive
+
+La **valeur prédictive positive (VPP)**, également appelée précision
+dans certains contextes de classification, est
+
+$$
+VPP
+=
+\frac{VP}{VP+FP}
+$$
+
+Elle répond à une question différente de la sensibilité :
+
+> Parmi les observations que le modèle a classées positives, quelle
+> proportion est réellement positive?
+
+Une VPP de 0,80 signifie que 80 % des classifications positives sont
+correctes.
+
+La distinction entre sensibilité et VPP est importante. Un modèle peut
+détecter presque tous les cas positifs et avoir ainsi une forte
+sensibilité, mais produire simultanément de nombreux faux positifs. Sa
+VPP peut alors être beaucoup plus faible.
+
+## Valeur prédictive négative
+
+La **valeur prédictive négative (VPN)** est
+
+$$
+VPN
+=
+\frac{VN}{VN+FN}
+$$
+
+Elle répond à la question :
+
+> Parmi les observations classées négatives, quelle proportion est
+> réellement négative?
+
+Une VPN élevée indique que les classifications négatives produites par
+le modèle sont généralement fiables.
+
+Comme la VPP, la VPN part donc de la décision du modèle plutôt que de la
+classe réellement observée.
+
+## Deux familles de questions
+
+On peut résumer les quatre indices précédents en distinguant deux types
+de questions.
+
+La sensibilité et la spécificité demandent :
+
+> Sachant ce que l'observation est réellement, le modèle la classe-t-il
+> correctement?
+
+La VPP et la VPN demandent plutôt :
+
+> Sachant ce que le modèle a prédit, dans quelle mesure peut-on faire
+> confiance à cette prédiction?
+
+Cette distinction est souvent plus facile à retenir que les formules
+elles-mêmes.
+
+## Exactitude
+
+L'**exactitude** représente la proportion totale de classifications
+correctes :
+
+$$
+\text{Exactitude}
+=
+\frac{VP+VN}{VP+VN+FP+FN}
+$$
+
+Une exactitude de 0,85 signifie que 85 % des observations ont été
+correctement classées.
+
+Cet indice est intuitif, mais il peut être trompeur lorsque les deux
+classes sont très déséquilibrées.
+
+Supposons que 95 % des observations appartiennent à la classe 0. Une
+règle qui classe systématiquement toutes les observations 0 obtiendrait
+une exactitude de 95 %, tout en étant totalement incapable de détecter
+un seul cas positif.
+
+L'exactitude ne devrait donc jamais être interprétée isolément.
+
+## Taux de faux positifs et taux de faux négatifs
+
+Le **taux de faux positifs** est la proportion des observations
+réellement négatives qui sont classées positives :
+
+$$
+FPR
+=
+\frac{FP}{FP+VN}
+=
+1-\text{Spécificité}
+$$
+
+Le **taux de faux négatifs** est la proportion des observations
+réellement positives qui sont classées négatives :
+
+$$
+FNR
+=
+\frac{FN}{FN+VP}
+=
+1-\text{Sensibilité}
+$$
+
+Ces deux taux expriment directement les erreurs à l'intérieur de chacune
+des classes réelles.
+
+Le taux de faux positifs jouera un rôle particulièrement important au
+chapitre suivant, puisqu'il constitue l'axe horizontal de la courbe ROC.
+
+## Effet de la prévalence sur les valeurs prédictives
+
+La proportion d'observations positives dans la population ou dans
+l'échantillon est souvent appelée **prévalence**. Elle influence
+fortement la VPP et la VPN.
+
+Même si la sensibilité et la spécificité d'un modèle demeurent
+inchangées, la proportion de classifications positives qui sont
+réellement positives peut varier considérablement selon la fréquence de
+l'événement.
+
+Lorsque l'événement est rare, les observations négatives sont très
+nombreuses. Même un faible taux de faux positifs peut alors produire un
+nombre appréciable de FP. La VPP peut être faible malgré une bonne
+sensibilité et une bonne spécificité.
+
+À l'inverse, lorsque l'événement est très fréquent, la VPN peut devenir
+plus faible parce que les cas négatifs sont rares.
+
+Cette propriété explique pourquoi les valeurs prédictives observées dans
+un échantillon ne se transportent pas nécessairement telles quelles vers
+une population où la fréquence de $Y=1$ est différente.
+
+## Un exemple simple
+
+Considérons une matrice de confusion hypothétique :
+
+                  $Y=0$   $Y=1$
+  ------------- ------- -------
+  $\hat{Y}=0$        70      10
+  $\hat{Y}=1$        20     100
+
+Nous avons donc
+
+$$
+VN=70,\qquad FN=10,\qquad FP=20,\qquad VP=100
+$$
+
+La sensibilité vaut
+
+$$
+\frac{100}{100+10}
+=
+0,909
+$$
+
+La spécificité vaut
+
+$$
+\frac{70}{70+20}
+=
+0,778
+$$
+
+La VPP vaut
+
+$$
+\frac{100}{100+20}
+=
+0,833
+$$
+
+et la VPN vaut
+
+$$
+\frac{70}{70+10}
+=
+0,875
+$$
+
+L'exactitude est
+
+$$
+\frac{100+70}{200}
+=
+0,850
+$$
+
+Ces indices décrivent des aspects différents de la même classification.
+Aucun ne suffit, à lui seul, à résumer toutes les conséquences du
+modèle.
+
+## Ce qui se passe lorsque le seuil diminue
+
+Supposons que le seuil passe de 0,50 à 0,30. Davantage d'observations
+auront une probabilité supérieure au seuil et seront donc classées
+positives.
+
+En général :
+
+-   le nombre de vrais positifs augmente ou demeure stable;
+-   le nombre de faux négatifs diminue ou demeure stable;
+-   la sensibilité augmente ou demeure stable;
+-   mais le nombre de faux positifs augmente également ou demeure
+    stable;
+-   la spécificité diminue ou demeure stable.
+
+Diminuer le seuil favorise donc la détection des cas positifs, au prix
+potentiel d'un plus grand nombre de fausses alertes.
+
+## Ce qui se passe lorsque le seuil augmente
+
+Si le seuil passe plutôt de 0,50 à 0,70, moins d'observations seront
+classées positives.
+
+En général :
+
+-   les faux positifs diminuent ou demeurent stables;
+-   la spécificité augmente ou demeure stable;
+-   mais certains vrais positifs deviennent des faux négatifs;
+-   la sensibilité diminue ou demeure stable.
+
+Augmenter le seuil rend donc la classification positive plus exigeante.
+
+Ces relations expliquent le compromis fondamental entre sensibilité et
+spécificité.
+
+## Il n'existe pas de seuil universellement optimal
+
+Le terme « seuil optimal » peut donner l'impression qu'il existe une
+valeur objectivement meilleure dans toutes les situations. Ce n'est pas
+le cas.
+
+Un critère statistique peut proposer un seuil qui réalise un certain
+compromis entre sensibilité et spécificité. Mais ce compromis ne tient
+pas nécessairement compte des conséquences concrètes des faux positifs
+et des faux négatifs.
+
+Si les faux négatifs sont beaucoup plus coûteux, un seuil relativement
+faible peut être préférable, même s'il produit davantage de faux
+positifs. Si les faux positifs sont particulièrement problématiques, un
+seuil plus élevé peut être justifié.
+
+C'est pourquoi **LogisticReg** parle de **seuil choisi** et permet de
+déplacer ce seuil afin d'observer directement les conséquences sur la
+matrice de confusion.
+
+## Lire la matrice de confusion dans LogisticReg
+
+Dans le sous-onglet **ROC → Matrice de confusion**, l'application
+présente les classifications associées au seuil retenu.
+
+L'intérêt pédagogique de cet écran n'est pas seulement de lire les
+quatre nombres VP, VN, FP et FN. Il est surtout de modifier le seuil et
+d'observer comment les observations passent d'une catégorie à une autre.
+
+Lorsque le seuil change, les probabilités produites par le modèle ne
+changent pas. Ce qui change est uniquement la **règle utilisée pour
+convertir ces probabilités en classes**.
+
+Cette distinction est fondamentale :
+
+$$
+\text{modèle identique}
+\quad+\quad
+\text{seuil différent}
+\quad\Longrightarrow\quad
+\text{classification différente}
+$$
+
+Une modification de la matrice de confusion après déplacement du seuil
+ne signifie donc pas que le modèle a été réestimé.
+
+## Évaluer une classification sans perdre de vue le modèle
+
+La matrice de confusion et les indices qui en découlent sont utiles
+lorsque l'objectif comporte une décision de classification. Ils ne
+remplacent cependant pas l'interprétation du modèle logistique lui-même.
+
+Les coefficients et les rapports de cotes décrivent les associations
+entre les prédicteurs et la probabilité de $Y=1$. La matrice de
+confusion décrit ce qui se produit lorsqu'une règle de seuil transforme
+ces probabilités en décisions.
+
+Ces deux niveaux doivent rester distincts :
+
+$$
+\text{modèle}
+\longrightarrow
+\text{probabilités}
+\longrightarrow
+\text{classification}
+$$
+
+Le chapitre suivant examinera une façon de juger le pouvoir discriminant
+du modèle sans dépendre d'un seul seuil : la **courbe ROC**. Elle
+permettra également de comprendre comment différents seuils organisent
+le compromis entre sensibilité et spécificité.
